@@ -1200,3 +1200,170 @@
 	line-height: 1;
 	cursor: pointer;
 }
+/* A measure that is a formula: its two metrics and the % toggle follow the picker. */
+.ehs-measure {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+.ehs-measure__formula {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+.ehs-measure__formula select {
+	min-width: 8rem;
+}
+.ehs-measure__op {
+	color: var(--skin-fg);
+	font-size: 1.2em;
+}
+.ehs-measure__pct {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.2rem;
+	color: var(--skin-fg);
+}
+/* Copy link: a single button, at the end of the question row. */
+.ehs-qb__share {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-left: auto;
+}
+.ehs-qb__copy {
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	font-size: 0.9em;
+}
+.ehs-qb__link {
+	width: 18rem;
+	padding: 0.3rem 0.45rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	font: inherit;
+	font-size: 0.85em;
+}
+
+/* Export menu: a button in the widget's top-right corner; menu and API panel float above the page. */
+.ehs-widget {
+	position: relative;
+}
+.ehs-widget__head {
+	padding-right: 2.6rem; /* room for the export button */
+}
+.ehs-export__toggle {
+	position: absolute;
+	top: 0.45rem;
+	right: 0.45rem;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: var(--skin-radius);
+	background: transparent;
+	color: var(--skin-muted);
+	cursor: pointer;
+	opacity: 0.7;
+}
+.ehs-widget:hover .ehs-export__toggle,
+.ehs-export__toggle:focus-visible,
+.ehs-export__toggle[aria-expanded='true'] {
+	opacity: 1;
+	border-color: var(--skin-border);
+	background: var(--skin-surface);
+}
+.ehs-export__toggle:disabled {
+	cursor: default;
+	opacity: 0.3;
+}
+.ehs-export__backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+}
+.ehs-export__backdrop.is-dim {
+	background: rgb(0 0 0 / 0.35);
+}
+.ehs-export__menu {
+	position: fixed;
+	z-index: 41;
+	display: flex;
+	flex-direction: column;
+	min-width: 12rem;
+	padding: 0.25rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.ehs-export__menu button {
+	padding: 0.45rem 0.7rem;
+	border: 0;
+	border-radius: var(--skin-radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.ehs-export__menu button:hover,
+.ehs-export__menu button:focus-visible {
+	background: var(--skin-hover, rgb(0 0 0 / 0.06));
+}
+.ehs-export__api {
+	position: fixed;
+	z-index: 41;
+	top: 8vh;
+	left: 50%;
+	display: flex;
+	flex-direction: column;
+	width: min(52rem, 92vw);
+	max-height: 84vh;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+	translate: -50% 0;
+}
+.ehs-export__apihead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.6rem 0.9rem;
+	border-bottom: 1px solid var(--skin-border);
+}
+.ehs-export__actions {
+	display: flex;
+	gap: 0.4rem;
+}
+.ehs-export__actions button {
+	padding: 0.3rem 0.6rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: inherit;
+	font: inherit;
+	font-size: 0.9em;
+	cursor: pointer;
+}
+.ehs-export__json {
+	flex: 1;
+	margin: 0;
+	padding: 0.8rem 0.9rem;
+	overflow: auto;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.8rem;
+	line-height: 1.45;
+	white-space: pre;
+}

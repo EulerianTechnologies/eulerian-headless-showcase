@@ -51,6 +51,12 @@ export function normalizeQuery(q) {
 		if (!FILTER_OPS.includes(f.op)) throw new QueryError(`Unknown filter op: ${f.op}`);
 		const list = f.op === 'in' || f.op === 'nin';
 		if (list !== Array.isArray(f.value)) throw new QueryError(`Filter ${f.op} on ${f.dim} needs ${list ? 'an array' : 'a single value'}`);
+		// scope 'visit' on a page-level dimension: keep whole visits that saw (eq, in) or never saw
+		// (neq, nin) the value, and count them like any visit ("visits that saw the cart").
+		if (f.scope !== undefined) {
+			if (f.scope !== 'visit' || DIMENSIONS[f.dim].level !== 'hit') throw new QueryError(`Filter scope "${f.scope}" is only for page-level dimensions (scope: visit)`);
+			return { dim: f.dim, op: f.op, value: list ? [...f.value] : f.value, scope: 'visit' };
+		}
 		return { dim: f.dim, op: f.op, value: list ? [...f.value] : f.value };
 	});
 

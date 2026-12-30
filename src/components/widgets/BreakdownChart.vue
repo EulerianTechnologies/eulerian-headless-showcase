@@ -12,7 +12,7 @@ import WidgetFrame from '../WidgetFrame.vue';
 import { VChart } from '../echarts.js';
 import { useSkin } from '../../skins/context.js';
 import { useWidgetData } from '../../composables/useWidgetData.js';
-import { METRICS } from '../../data/catalog.js';
+import { metricInfo } from '../../data/formulas.js';
 import { isAdditive } from '../../data/scope.js';
 import { segmentName } from '../../skins/segments.js';
 import { readChartTheme, tooltipRow, compactAxis } from '../chartTheme.js';
@@ -64,7 +64,7 @@ const option = computed(() => {
 			tooltip: { ...base.tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => ps.map((p) => tooltipRow(p.color, p.seriesName, s.metric(m, p.value))).join('') },
 			legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: t.text } },
 			grid: { left: 8, right: 16, top: 28, bottom: 4, containLabel: true },
-			xAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.axis, formatter: compactAxis(s.fmt, METRICS[m].format) } },
+			xAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.axis, formatter: compactAxis(s.fmt, metricInfo(m).format) } },
 			yAxis: { type: 'category', data: keys.map((k) => s.value(w.dimension, k)), axisTick: { show: false }, axisLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.axis } },
 			series: variants.value.map((v, i) => {
 				const byKey = new Map(v.results[0].rows.map((r) => [r[w.dimension], r[m]]));
@@ -77,7 +77,7 @@ const option = computed(() => {
 		return {
 			...base,
 			grid: { left: 8, right: 16, top: 4, bottom: 4, containLabel: true },
-			xAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.axis, formatter: compactAxis(s.fmt, METRICS[m].format) } },
+			xAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.axis, formatter: compactAxis(s.fmt, metricInfo(m).format) } },
 			yAxis: { type: 'category', data: rows.map((x) => x.name), axisTick: { show: false }, axisLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.axis } },
 			series: [{ type: 'bar', data: rows.map((x) => x.value), itemStyle: { color: t.colors[0] }, barMaxWidth: 18 }],
 		};

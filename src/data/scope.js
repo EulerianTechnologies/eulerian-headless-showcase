@@ -60,7 +60,8 @@ const describe = (q) => [...q.dimensions, ...q.filters.map((f) => `filter ${f.di
 /** Page report, or the dimension-query mode from the levels of the dimensions and filters. */
 export function queryMode(q) {
 	if (q.metrics.some((m) => PAGE_REPORT.only.includes(m))) return 'page';
-	const levels = new Set([...q.dimensions, ...q.filters.map((f) => f.dim)].map((d) => DIMENSIONS[d].level));
+	// A visit-scoped filter keeps or drops whole visits: it counts as a visit-level condition.
+	const levels = new Set([...q.dimensions.map((d) => DIMENSIONS[d].level), ...q.filters.map((f) => (f.scope === 'visit' ? 'visit' : DIMENSIONS[f.dim].level))]);
 	if (levels.has('hit') && levels.has('entry')) throw new QueryError('Pages and landing pages cannot be crossed in one query');
 	if (levels.has('hit')) return 'hit';
 	if (levels.has('entry')) return 'entry';
@@ -74,7 +75,7 @@ export function checkScope(q) {
 		const extra = [
 			...q.metrics.filter((m) => !PAGE_REPORT.metrics.includes(m)),
 			...q.dimensions.filter((d) => !PAGE_REPORT.dimensions.includes(d)),
-			...q.filters.map((f) => f.dim).filter((d) => !PAGE_REPORT.filters.includes(d)).map((d) => `filter ${d}`),
+			...q.filters.filter((f) => f.scope === 'visit' || !PAGE_REPORT.filters.includes(f.dim)).map((f) => `filter ${f.dim}${f.scope ? ' (visits)' : ''}`),
 		];
 		if (extra.length) {
 			const only = q.metrics.filter((m) => PAGE_REPORT.only.includes(m)).join(', ');

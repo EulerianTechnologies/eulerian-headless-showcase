@@ -1,4 +1,4 @@
-import { METRICS } from '../data/catalog.js';
+import { metricInfo } from '../data/formulas.js';
 
 // Period comparison helpers shared by KPI tiles and tables: relative change, its text and whether
 // it is good news (some metrics, like bounce rate, are better when they go down).
@@ -18,6 +18,6 @@ export function deltaText(c, fmt) {
 /** is-good | is-bad | is-flat, for colouring a change of metric m. */
 export function deltaClass(m, c) {
 	if (!c) return 'is-flat';
-	const good = METRICS[m]?.lowerIsBetter ? c < 0 : c > 0;
+	const good = metricInfo(m)?.lowerIsBetter ? c < 0 : c > 0;
 	return good ? 'is-good' : 'is-bad';
 }

@@ -6,7 +6,11 @@
 // duration (seconds).
 // `lowerIsBetter` flips the colour of period-over-period deltas.
 
-export const METRICS = Object.freeze({
+// Null-prototype objects: ids come from skins, queries and shared links, and a lookup such as
+// METRICS['constructor'] must not find anything.
+const table = (entries) => Object.freeze(Object.assign(Object.create(null), entries));
+
+export const METRICS = table({
 	sessions: { label: 'Sessions', format: 'number' },
 	pageviews: { label: 'Page views', format: 'number' },
 	users: { label: 'Unique visitors', format: 'number' },
@@ -26,7 +30,7 @@ export const METRICS = Object.freeze({
 
 // `level`: visit = captured once per visit (marketing, and the "_s" session-start dimensions);
 // hit = varies along the visit (pages); entry = the first page of the visit.
-export const DIMENSIONS = Object.freeze({
+export const DIMENSIONS = table({
 	date: { label: 'Date', level: 'time' },
 	channel: { label: 'Channel', level: 'visit' },
 	source: { label: 'Source', level: 'visit' },

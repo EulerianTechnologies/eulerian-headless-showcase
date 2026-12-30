@@ -5,6 +5,8 @@
 		:class="[`ehs-widget--${kind}`, { 'ehs-widget--bare': bare }]"
 		:data-filters="shownFilters.length ? JSON.stringify(shownFilters) : null"
 	>
+		<!-- Export menu (CSV, Excel, API request) of whatever this widget shows. -->
+		<ExportMenu :title="title" :kind="kind" />
 		<header v-if="title" class="ehs-widget__head">
 			<h3 class="ehs-widget__title">{{ title }}</h3>
 			<span v-if="subtitle" class="ehs-widget__sub">{{ subtitle }}</span>
@@ -26,6 +28,7 @@
 import { computed } from 'vue';
 import { useSkin } from '../skins/context.js';
 import { useDrill } from '../composables/useDrill.js';
+import ExportMenu from './ExportMenu.vue';
 import { useSegmentsStore, segmentFilters } from '../stores/segments.js';
 
 const props = defineProps({

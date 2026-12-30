@@ -15,7 +15,8 @@ export const routes = [
 export function installGuards(router) {
 	router.beforeEach((to) => {
 		const session = useSessionStore();
-		if (to.meta.requiresAuth && !session.isAuthenticated) return { name: 'login' };
+		// A shared link (query builder) survives the login: the login panel returns to it.
+		if (to.meta.requiresAuth && !session.isAuthenticated) return { name: 'login', query: to.query.q ? { next: to.fullPath } : {} };
 		if (to.name === 'login' && session.isAuthenticated) return { name: 'app' };
 		return true;
 	});

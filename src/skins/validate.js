@@ -4,6 +4,7 @@ import { WIDGETS } from '../components/registry.js';
 import { widgetQuery } from './widgetQuery.js';
 import { navLeaves } from './loader.js';
 import { CHARTS, initialChoice, builderWidget } from './queryBuilder.js';
+import { parseFormula } from '../data/formulas.js';
 import { ICONS } from '../components/icons.js';
 
 const CHART_HEIGHTS = [200, 240, 280, 320, 360];
@@ -84,7 +85,7 @@ export function validateSkin(skin) {
 			// Query builder: known options, and a first question the data layer can answer.
 			if (w.component === 'QueryBuilder') {
 				if (!w.metrics?.length) problems.push(`${where(s.id, i)}: QueryBuilder needs metrics`);
-				for (const m of w.metrics ?? []) if (!METRICS[m]) problems.push(`${where(s.id, i)}: QueryBuilder has unknown metric ${m}`);
+				for (const m of w.metrics ?? []) if (!METRICS[m] && !parseFormula(m)) problems.push(`${where(s.id, i)}: QueryBuilder has unknown metric ${m}`);
 				for (const d of w.dimensions ?? []) if (!DIMENSIONS[d] || d === 'date') problems.push(`${where(s.id, i)}: QueryBuilder has unknown dimension ${d}`);
 				for (const c of w.charts ?? []) if (!CHARTS.includes(c)) problems.push(`${where(s.id, i)}: QueryBuilder has unknown chart ${c}`);
 				if (w.metrics?.length) {

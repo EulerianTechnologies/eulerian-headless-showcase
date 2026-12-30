@@ -269,6 +269,8 @@ function planFilters(q, kind, ctx) {
 	let lever = null; // channel filter without channel among the dimensions: keep that lever's rows
 	for (const f of q.filters) {
 		const values = Array.isArray(f.value) ? f.value : [f.value];
+		// "Visits that saw page X" needs a visit-level segment the flat reports do not offer.
+		if (f.scope === 'visit') throw new QueryError(`Visits that saw a ${f.dim === 'page_group' ? 'page group' : 'page'} cannot be filtered in live mode yet`);
 		if (f.dim === 'device') {
 			const ids = values.map(ctx.deviceId);
 			if (ids.some((id) => id === null)) throw new QueryError(`Unknown device type in the filter: ${values.join(', ')}`);
@@ -497,6 +499,17 @@ function publisherReports(q, mode, kind, period, ctx, { timed, levers }) {
 	};
 }
 
+// What each report kind is, for the explanations next to exported calls (API request panel).
+const REPORT_NOTES = {
+	deincoming: 'Report rt#deincoming (visits by marketing channel).',
+	// rt#deincoming read for its all-channels row (no channel breakdown, no channel picked).
+	deincomingGlobal:
+		'Report rt#deincoming (visits by marketing channel). It always splits by channel (media_key): without a channel breakdown, the app reads its GLOBAL row, the all-channels total.',
+	dewebsite: 'Report rt#dewebsite (visits by the dimensions the site declares), without the channel split.',
+	website: 'Report rt#website (page report, site level): page metrics such as bounce rate or time on page are only counted there.',
+	pagetree: 'Report rt#website on the page tree (page report, one row per page or page group).',
+};
+
 /**
  * Plans a neutral query: the report bodies to send, and `assemble(answers)` to build the result.
  * Throws a QueryError when the site cannot answer it.
@@ -537,6 +550,18 @@ export function planQuery(q, ctx) {
 	};
 	const periods = [forPeriod(q.period), ...(q.compare ? [forPeriod(q.compare)] : [])];
 	const bodies = periods.flatMap((p) => [...p.main.bodies, ...(p.totals ? [p.totals.body] : [])]);
+	// What each body is for, in the same order (neutral words: shown next to exported calls).
+	const roles = periods.flatMap((p, i) => {
+		const period = i === 0 ? 'current' : 'previous';
+		const dates = i === 0 ? q.period : q.compare;
+		// GLOBAL is read when no channel is broken down or picked (see report()).
+		const note = (k, query) =>
+			REPORT_NOTES[k === 'deincoming' && !query.dimensions.includes('channel') && !query.filters.some((f) => f.dim === 'channel') && !leverPath(query) ? 'deincomingGlobal' : k];
+		const main = levers
+			? levers.map((l) => ({ part: 'rows', period, dates, channel: CHANNELS[l] ?? l, report: REPORT_NOTES.deincoming }))
+			: [{ part: 'rows', period, dates, report: note(kind, q) }];
+		return [...main, ...(p.totals ? [{ part: 'total', period, dates, report: note(totalsKind, totalsQ) }] : [])];
+	});
 
 	const assemble = (answers) => {
 		let n = 0;
@@ -556,5 +581,5 @@ export function planQuery(q, ctx) {
 		});
 		return { main: sets[0], compare: sets[1] ?? null };
 	};
-	return { mode, kind, bodies, assemble };
+	return { mode, kind, bodies, roles, assemble };
 }

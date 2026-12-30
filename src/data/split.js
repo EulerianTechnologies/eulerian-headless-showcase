@@ -1,5 +1,6 @@
 import { normalizeQuery } from './query.js';
 import { checkScope, PAGE_REPORT } from './scope.js';
+import { expandFormulas } from './formulas.js';
 
 // A widget may ask for page-report metrics (bounce rate, time on page, entrances, exits) next to
 // dimension KPIs (users, sales...), as in a KPI strip or a page table. Eulerian answers those from
@@ -23,7 +24,8 @@ export function splitQuery(neutralQuery) {
 
 /** Throws the first QueryError of any half (build-time skin validation, FreeformTable greying). */
 export function checkQuery(neutralQuery) {
-	for (const part of splitQuery(neutralQuery)) checkScope(normalizeQuery(part));
+	const plain = expandFormulas(neutralQuery)?.query ?? neutralQuery;
+	for (const part of splitQuery(plain)) checkScope(normalizeQuery(part));
 }
 
 /** Merges the halves' results: rows follow the half that owns the sort, keyed on the dimensions. */
@@ -50,11 +52,13 @@ export function mergeResults(neutralQuery, results) {
 	const main = mergeSet((r) => r);
 	// Live halves each carry the report bodies they sent; demo halves send nothing (null).
 	const requests = results.flatMap((r) => r.meta.request ?? []);
+	// Each part's roles, with the metrics that part answers (the split shows in the explanations).
+	const roles = results.flatMap((r) => (r.meta.request ?? []).map((_, i) => ({ ...(r.meta.roles?.[i] ?? {}), metrics: r.meta.query.metrics })));
 	const merged = {
 		columns: [...dims.map((id) => ({ id, kind: 'dimension' })), ...q.metrics.map((id) => ({ id, kind: 'metric' }))],
 		rows: main.rows,
 		totals: main.totals,
-		meta: { source: base.meta.source, query: q, request: requests.length ? requests : null, scope: 'split', parts: results.map((r) => r.meta) },
+		meta: { source: base.meta.source, query: q, request: requests.length ? requests : null, roles, scope: 'split', parts: results.map((r) => r.meta) },
 	};
 	if (q.compare) merged.compare = mergeSet((r) => r.compare);
 	return merged;

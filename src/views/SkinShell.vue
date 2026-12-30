@@ -182,6 +182,15 @@ watch(
 	{ immediate: true },
 );
 
+// A shared link names its head (?skin=): open it, when that head exists.
+watch(
+	() => route.query.skin,
+	(id) => {
+		if (typeof id === 'string' && id !== skinStore.currentSkin?.id && getSkin(id)) skinStore.select(id);
+	},
+	{ immediate: true },
+);
+
 const screenId = computed(() => {
 	if (!skin.value) return null;
 	const wanted = route.params.screen;

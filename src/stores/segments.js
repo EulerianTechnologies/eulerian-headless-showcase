@@ -7,8 +7,14 @@ import { defineStore } from 'pinia';
 // Picking one segment filters every widget; picking two or more compares them side by side
 // (widgets that can show a comparison draw one line, series or bar per segment).
 
-/** Dimensions a segment condition may use: visit-level ones the demo data holds too. */
-export const SEGMENT_DIMENSIONS = Object.freeze(['channel', 'source', 'campaign', 'device', 'browser', 'os', 'country', 'city']);
+/**
+ * Dimensions a segment condition may use: visit-level ones the demo data holds, and pages (a page
+ * condition keeps visits that saw, or never saw, the page: see PAGE_DIMENSIONS).
+ */
+export const SEGMENT_DIMENSIONS = Object.freeze(['channel', 'source', 'campaign', 'device', 'browser', 'os', 'country', 'city', 'page_group', 'page']);
+
+/** Page-level dimensions: their conditions read "visited" / "did not visit" and filter whole visits. */
+export const PAGE_DIMENSIONS = Object.freeze(['page_group', 'page']);
 
 /** At most this many segments at once: past four, charts and table cells get hard to read. */
 export const MAX_SELECTED = 4;
@@ -37,7 +43,8 @@ export function segmentFilters(segment) {
 		.map((c) => {
 			const many = c.values.length > 1;
 			const op = c.op === 'isNot' ? (many ? 'nin' : 'neq') : many ? 'in' : 'eq';
-			return { dim: c.dim, op, value: many ? [...c.values] : c.values[0] };
+			const f = { dim: c.dim, op, value: many ? [...c.values] : c.values[0] };
+			return PAGE_DIMENSIONS.includes(c.dim) ? { ...f, scope: 'visit' } : f;
 		});
 }
 

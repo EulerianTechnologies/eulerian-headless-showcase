@@ -138,7 +138,7 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 				],
 				rows: main.rows,
 				totals: main.totals,
-				meta: { source: 'live', query: q, request: plan.bodies, scope: plan.mode, kind: plan.kind },
+				meta: { source: 'live', query: q, request: plan.bodies, roles: plan.roles, scope: plan.mode, kind: plan.kind },
 			};
 			if (compare) result.compare = compare;
 			return result;

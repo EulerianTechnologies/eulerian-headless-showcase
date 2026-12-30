@@ -42,7 +42,7 @@ neutral look. Pass an id to choose the folder name: `npm run new-skin -- my-styl
 npm run dev
 ```
 
-Open the URL Vite prints, click **Explore with demo data**, pick **Style #9**, tick the box and
+Open the URL Vite prints, click **Explore demo data**, pick **Style #9**, tick the box and
 enter. Keep this tab open: every save of `skin.yml` or `theme.css` reloads it.
 
 Switch to another head with the **Head** menu at any time to compare. The numbers never change;

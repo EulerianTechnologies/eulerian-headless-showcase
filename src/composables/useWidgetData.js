@@ -1,4 +1,5 @@
-import { inject, provide, reactive, ref, watch, onBeforeUnmount } from 'vue';
+import { computed, inject, provide, reactive, ref, shallowRef, watch, onBeforeUnmount } from 'vue';
+import { registerExport } from '../export/registry.js';
 import { query, supports } from '../data/source.js';
 import { useDrill } from './useDrill.js';
 import { usePeriodStore } from '../stores/period.js';
@@ -66,6 +67,9 @@ export function useWidgetData(widget, { compare = false } = {}) {
 	// True when segments are compared but this widget shows a single answer.
 	const notCompared = ref(false);
 	let seq = 0;
+	// What the widget shows now, for its export menu (CSV, Excel, API request): no new request.
+	const shown = shallowRef(null);
+	registerExport(computed(() => shown.value && { kind: 'query', ...shown.value }));
 
 	const ctx = (c) => ({ period: period.period, compare: c, attribution: session.mode === 'live' ? session.attribution : null });
 	const canCompare = (w) => (typeof compare === 'function' ? compare(w) : compare);
@@ -116,6 +120,7 @@ export function useWidgetData(widget, { compare = false } = {}) {
 			if (!runs.length) {
 				results.value = [];
 				variants.value = null;
+				shown.value = null;
 				loading.value = false;
 				collector?.delete(id);
 				return;
@@ -128,6 +133,7 @@ export function useWidgetData(widget, { compare = false } = {}) {
 				results.value = answers[0];
 				variants.value = runs[0].segment ? runs.map((r, i) => ({ segment: r.segment, results: answers[i] })) : null;
 				collector?.set(id, { widget: runs[0].w, queries: runs.flatMap((r) => r.queries), results: answers.flat() });
+				shown.value = { widget: runs[0].w, runs: runs.map((r, i) => ({ segment: r.segment, queries: r.queries, results: answers[i] })) };
 			} catch (e) {
 				// A QueryError means the source cannot answer this widget (for example a dimension the
 				// live site does not declare): shown as a neutral note, not as a failure.

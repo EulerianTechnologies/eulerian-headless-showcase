@@ -64,14 +64,26 @@ screens:                    # every skin should have an "overview" (used by the 
 | `BreakdownChart` | `metric`, `dimension`, `type` (pie, donut, bar), `top`, `others`, `height` |
 | `DataTable` | `dimensions` (1–2), `metrics`, `sort`, `limit`, `pageSize`, `rank`, `totals` (top, bottom, none), `percentOfTotal`, `search`, `secondary` (dimensions the user can add as a second column, on a one-dimension table; `ui.secondary` names the picker), `drill` (dimensions to drill into: a row click filters the whole screen by that value and the table moves to the next dimension; widgets the filter cannot reach keep their numbers with a note). With the period comparison on, every number shows the previous value and the change; `compare: false` turns it off |
 | `FreeformTable` | `rows` (1–2 dimensions), `columns` (pivot dimension, with one row dimension), `top` (pivot columns), `metrics`, `bars`, `percent`, `pageSize`, `rail: { dimensions, metrics }` (editable component list; combinations no table can answer are greyed out) |
-| `QueryBuilder` | `metrics` (measures offered), `dimensions` ("group by" offered), `charts` (line, bar, table; default all), `start` (`{ metrics, breakdown, chart, interval }`, the first question), `top`, `height`. The user picks one or two measures, a group by and a chart; the answer is a regular `TimeSeriesChart`, `BreakdownChart` or `DataTable`, so segments and drill-down apply. Choices the data cannot answer are disabled. Wording: `ui.qb*` |
+| `QueryBuilder` | `metrics` (measures offered), `dimensions` ("group by" offered), `charts` (line, bar, table; default all), `start` (`{ metrics, breakdown, chart, interval }`, the first question), `top`, `height`. The user picks one or two measures, a group by and a chart; the answer is a regular `TimeSeriesChart`, `BreakdownChart` or `DataTable`, so segments and drill-down apply. A measure can be a formula "a ÷ b" between two offered metrics (metric id `a/b`, or `a/b%` shown as a percentage; skins may list formula ids in `metrics` and `start` too). The page address always holds the question, the picked segments and the period (`?skin=…&q=…`, no credentials): "Copy link" shares it, and a link opened without a session returns to it after login. Choices the data cannot answer are disabled. Wording: `ui.qb*` |
 | `SessionLog` | `pageSize`, `expanded`, `layout` (rows, cards). Reads the synthetic session files, in both modes |
+
+Every widget frame has an export menu (☰, top right): "Download CSV", "Download Excel" (.xlsx)
+and "API request (curl)". All three are built in the browser from what the widget shows now
+(period, comparison, drill-down, compared segments), without a new request. CSV and Excel hold
+one row per result row plus a total row, with a segment and a period column when those are
+compared; text that a spreadsheet would run as a formula is neutralised. The API request is a
+shell script of `curl` calls with the Eulerian report bodies: in live mode the ones sent, in demo
+mode the ones the same question would send (host, site and dimension names are placeholders).
+The token is read from `$EULERIAN_TOKEN`, never written. The
+session log exports its sessions and has no API request. Wording: `ui.export*`.
 
 ## Segments
 
 Every screen shows a segment bar above its widgets. A segment is a name plus visit conditions
 (channel, source, campaign, device, browser, OS, country, city; "is" or "is not", one or more
-values), all of which must hold. Segments belong to the session: they stay picked across screens
+values), all of which must hold. Page group and page conditions read "visited" or "did not
+visit" and keep whole visits (filter `scope: visit`): exact in demo mode; the live API cannot
+filter that way yet, so live widgets show their unfiltered numbers with the note. Segments belong to the session: they stay picked across screens
 and heads and are cleared at logout. Picking one filters every widget, like a drill-down step.
 Picking two to four compares them, each in a chart colour (`--chart-1` … `--chart-4`):
 

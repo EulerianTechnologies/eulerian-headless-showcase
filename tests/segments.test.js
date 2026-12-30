@@ -52,7 +52,7 @@ describe('segment store', () => {
 		expect(segmentError({ name: ' ', conditions: [{ dim: 'device', op: 'is', values: ['mobile'] }] })).toMatch(/name/);
 		expect(segmentError({ name: 'x', conditions: [] })).toMatch(/condition/);
 		expect(segmentError({ name: 'x', conditions: [{ dim: 'device', op: 'is', values: [] }] })).toMatch(/value/);
-		expect(segmentError({ name: 'x', conditions: [{ dim: 'page', op: 'is', values: ['/'] }] })).toMatch(/Unknown dimension/);
+		expect(segmentError({ name: 'x', conditions: [{ dim: 'landing_page', op: 'is', values: ['/'] }] })).toMatch(/Unknown dimension/);
 	});
 
 	it('picks at most MAX_SELECTED, unpicks deleted segments, and clears at logout', () => {
@@ -157,6 +157,29 @@ describe('segments on a screen', () => {
 		expect(wrapper.find('.ehs-kpi[data-metric=bounce_rate] [data-test=kpi-not-filtered]').exists()).toBe(true);
 		expect(wrapper.find('.ehs-kpi[data-metric=sessions] [data-test=kpi-not-filtered]').exists()).toBe(false);
 		expect(wrapper.find('.ehs-widget--kpi [data-test=not-filtered]').exists()).toBe(false);
+		wrapper.unmount();
+	});
+
+	it('the panel closes on a press outside it, not inside', async () => {
+		const { wrapper } = await renderSkin(getSkin('style-1'), { screen: 'channels', period: SEPT, attach: true });
+		const panel = () => wrapper.find('[data-test=segment-panel]');
+		await wrapper.find('[data-test=segments-toggle]').trigger('click');
+		expect(panel().exists()).toBe(true);
+		// Inside: opening the builder re-renders the panel, which stays open.
+		await wrapper.find('[data-test=seg-new]').trigger('mousedown');
+		await wrapper.find('[data-test=seg-new]').trigger('click');
+		await wrapper.find('[data-test=seg-name]').trigger('mousedown');
+		expect(panel().exists()).toBe(true);
+		// Outside: anywhere else on the page.
+		await wrapper.find('.ehs-widget').trigger('mousedown');
+		expect(panel().exists()).toBe(false);
+		// The toggle still toggles.
+		await wrapper.find('[data-test=segments-toggle]').trigger('mousedown');
+		await wrapper.find('[data-test=segments-toggle]').trigger('click');
+		expect(panel().exists()).toBe(true);
+		await wrapper.find('[data-test=segments-toggle]').trigger('mousedown');
+		await wrapper.find('[data-test=segments-toggle]').trigger('click');
+		expect(panel().exists()).toBe(false);
 		wrapper.unmount();
 	});
 

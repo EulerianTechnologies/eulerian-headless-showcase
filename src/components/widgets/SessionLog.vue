@@ -54,6 +54,7 @@ import { useSkin } from '../../skins/context.js';
 import { sessionLog } from '../../data/source.js';
 import { usePeriodStore } from '../../stores/period.js';
 import { useSessionStore } from '../../stores/session.js';
+import { registerExport } from '../../export/registry.js';
 
 // Options (skin.yml): pageSize (default 20), expanded (open every visit), layout (rows | cards).
 // The log is synthetic in both modes (v1); in live mode it says so on screen.
@@ -99,6 +100,30 @@ function toggle(v) {
 	next.has(v.session_id) ? next.delete(v.session_id) : next.add(v.session_id);
 	open.value = next;
 }
+
+// Export: the sessions of the period (every page of the log, not only the one on screen).
+registerExport(
+	computed(() => ({
+		kind: 'table',
+		columns: ['Start (UTC)', s.value.ui.visitor, s.value.ui.returning, s.value.label('country'), s.value.label('city'), s.value.label('device'), s.value.label('browser'), s.value.label('os'), s.value.label('channel'), s.value.label('source'), s.value.label('campaign'), s.value.label('pageviews'), `${s.value.ui.duration} (s)`, s.value.label('revenue')],
+		rows: inPeriod.value.map((v) => [
+			v.start,
+			v.visitor_id,
+			v.returning ? 'yes' : 'no',
+			s.value.value('country', v.country),
+			v.city,
+			s.value.value('device', v.device),
+			v.browser,
+			v.os,
+			s.value.value('channel', v.channel),
+			v.source,
+			v.campaign ?? '',
+			v.events.filter((e) => e.type === 'page').length,
+			v.events[v.events.length - 1].t,
+			revenue(v),
+		]),
+	})),
+);
 
 const revenue = (v) => v.events.filter((e) => e.type === 'order').reduce((a, e) => a + e.revenue, 0);
 const clock = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;

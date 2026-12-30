@@ -1,5 +1,6 @@
 import { demoSource } from './demoSource.js';
 import { splitQuery, mergeResults, checkQuery } from './split.js';
+import { expandFormulas } from './formulas.js';
 
 // The one data entry point for skins and components: query(neutralQuery) → result.
 // Components never know which source answers. The live source (M6) is swapped in
@@ -14,8 +15,17 @@ export function activeSource() {
 	return active;
 }
 
-/** Runs a query; one mixing the page report with dimension KPIs becomes two, merged (split.js). */
+/**
+ * Runs a query. Formulas (metric ids "a/b") are computed from their two metrics after the plain
+ * query returns (formulas.js); one mixing the page report with dimension KPIs becomes two, merged.
+ */
 export async function query(neutralQuery) {
+	const formulas = expandFormulas(neutralQuery);
+	if (formulas) return formulas.finish(await plainQuery(formulas.query));
+	return plainQuery(neutralQuery);
+}
+
+async function plainQuery(neutralQuery) {
 	const parts = splitQuery(neutralQuery);
 	if (parts.length === 1) return active.query(neutralQuery);
 	const source = active;
@@ -28,9 +38,10 @@ export async function query(neutralQuery) {
  */
 export function supports(neutralQuery) {
 	try {
-		checkQuery(neutralQuery);
+		const plain = expandFormulas(neutralQuery)?.query ?? neutralQuery;
+		checkQuery(plain);
 		if (!active.supports) return true;
-		return splitQuery(neutralQuery).every((p) => active.supports(p));
+		return splitQuery(plain).every((p) => active.supports(p));
 	} catch {
 		return false; // invalid query (unknown id...)
 	}

@@ -43,7 +43,7 @@ In v1:
 - Demo data source and live data source behind one query function.
 - Session log on synthetic data, used by Style #5 and Style #6.
 - Segments on every skin: a builder (visit conditions on channel, source, campaign, device, browser, OS, country, city), one segment to filter every widget, two to four to compare them side by side (added Dec 30 2026, project owner).
-- Query builder (widget `QueryBuilder`): measures, group by, chart and interval picked by the user. Style #7 (Segmentation) and Style #8 (Insights) have a screen for it.
+- Query builder (widget `QueryBuilder`): measures (formulas "a ÷ b" included), group by, chart and interval picked by the user, shareable as a link. Style #7 (Segmentation) and Style #8 (Insights) have a screen for it. Segments also take page conditions ("visited the checkout"), demo mode only for now.
 - Showcase features: go headless, all heads grid, anatomy page, about page.
 - Deployment to GitHub Pages.
 
@@ -57,7 +57,7 @@ Dimension breakdowns in normal reports stay in v1. Segments, segment comparison 
 
 ## Login panel
 
-The login panel is the first screen, in two steps: credentials, then skin and disclaimer. The Enter button stays disabled until every rule below is met.
+The login panel is the first screen, in two steps: the data (demo or an Eulerian account), then skin and disclaimer. The Enter button stays disabled until every rule below is met.
 
 ```mermaid
 flowchart LR
@@ -100,7 +100,7 @@ Credentials are always typed on the login panel. The development pre-fill from `
 - Style #1 is pre-selected (`preselected: true` in its skin.yml; project owner decision, Oct 10 2026). One disclaimer checkbox, always shown, covers every skin: "I understand this is an educational showcase. The styles are recreated from scratch and are not endorsed by, sponsored by or affiliated with any analytics vendor." Changing the skin keeps the tick (project owner decision, Oct 10 2026).
 - Enter is enabled only when the credentials are verified (or demo mode is chosen), a skin is selected, and the checkbox is ticked.
 
-A secondary link, "Explore with demo data", skips step 1. Skin selection and the disclaimer still apply.
+Step 1 shows two blocks, "Explore demo data" first (one button, no account) and "Connect your Eulerian account" below an "or" divider; the block in use is highlighted. Demo skips the credential check. Skin selection and the disclaimer still apply.
 
 ### After entering
 
@@ -312,13 +312,14 @@ screens:
 
 ## Showcase features
 
-These four features carry the message; the skins only set the stage for them.
+These features carry the message; the skins only set the stage for them.
 
 | Feature | Behaviour |
 | --- | --- |
 | Go headless | A button in every skin's header. The skin animates away and the current screen's data remains as raw rows, with the neutral query and, in live mode, the dedimension request. A second click brings the skin back |
 | All heads | All eight skins render the same overview screen side by side for the same period. Changing the date updates all eight. The showcase notice covers every style shown. In live mode the shared cache means one API call per distinct query, not eight |
 | Anatomy | Each skin's size (lines and bytes of `skin.yml` and `theme.css`, computed at build time) next to what the data source holds: sessions, days, dimensions, metrics. The head is a few hundred lines; the value is in the vault |
+| Export | A menu on every widget: CSV, Excel (.xlsx, written in the browser) and the Eulerian API request (`curl` commands) of what the widget shows now. No backend and no new call; the token is never written, the commands read `$EULERIAN_TOKEN`. See docs/skins.md |
 | About | The headless analytics message, how the app works, the full disclaimer, a link to the repo. Copy approved by the project owner (Dec 30 2026), in `src/config/copy.js` (`ABOUT`) |
 
 ## Guardrails

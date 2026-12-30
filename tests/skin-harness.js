@@ -17,7 +17,7 @@ export const ChartStub = defineComponent({
 	},
 });
 
-export async function renderSkin(skin, { screen, period, override = false } = {}) {
+export async function renderSkin(skin, { screen, period, override = false, query, attach = false } = {}) {
 	const pinia = createPinia();
 	setActivePinia(pinia);
 	useSessionStore().$patch({ mode: 'demo', entered: true });
@@ -33,9 +33,11 @@ export async function renderSkin(skin, { screen, period, override = false } = {}
 			...['heads', 'anatomy', 'about'].map((name) => ({ path: `/${name}`, name, component: { render: () => null } })),
 		],
 	});
-	router.push({ name: 'app', params: screen ? { screen } : {} });
+	router.push({ name: 'app', params: screen ? { screen } : {}, ...(query ? { query } : {}) });
 	await router.isReady();
+	// attach: in the document, for handlers listening on it (outside clicks).
 	const wrapper = mount(SkinShell, {
+		...(attach ? { attachTo: document.body } : {}),
 		props: override ? { skinOverride: skin } : {},
 		global: { plugins: [pinia, router] },
 	});

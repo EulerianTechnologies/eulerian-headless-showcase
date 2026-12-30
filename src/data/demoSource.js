@@ -105,7 +105,11 @@ function aggregate(data, q, mode, period) {
 	const visitFilters = [];
 	const hitFilters = [];
 	for (const f of q.filters) {
-		if (f.dim === 'page' || f.dim === 'landing_page') {
+		if (f.scope === 'visit') {
+			// Visits that saw (eq, in) or never saw (neq, nin) a page or page group: test every hit.
+			const want = matcher(f.dim === 'page_group' ? dict.page_group : dict.page, { ...f, op: f.op === 'neq' ? 'eq' : f.op === 'nin' ? 'in' : f.op });
+			visitFilters.push({ anyHit: want, group: f.dim === 'page_group', keep: f.op === 'eq' || f.op === 'in' });
+		} else if (f.dim === 'page' || f.dim === 'landing_page') {
 			(f.dim === 'page' ? hitFilters : visitFilters).push({ entry: f.dim === 'landing_page', ok: matcher(dict.page, f) });
 		} else if (f.dim === 'page_group') {
 			hitFilters.push({ ok: matcher(dict.page_group, f), group: true });
@@ -176,6 +180,15 @@ function aggregate(data, q, mode, period) {
 		if (!inPeriod[dims.date[i]]) continue;
 		let pass = true;
 		for (const f of visitFilters) {
+			if (f.anyHit) {
+				let seen = false;
+				for (let h = hitStart[i]; h < hitStart[i + 1] && !seen; h++) seen = f.anyHit[f.group ? groupOf[hitPage[h]] : hitPage[h]];
+				if (seen !== f.keep) {
+					pass = false;
+					break;
+				}
+				continue;
+			}
 			if (!(f.entry ? f.ok[hitPage[hitStart[i]]] : f.ok[f.col[i]])) {
 				pass = false;
 				break;

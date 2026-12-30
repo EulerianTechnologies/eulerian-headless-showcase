@@ -5,69 +5,78 @@
 			<p class="tagline">One data vault. Interchangeable heads.</p>
 		</header>
 
-		<!-- Step 1: credentials -->
+		<!-- Step 1: where the data comes from. Two blocks: the demo first (no account needed), then a
+		     real Eulerian account. The block in use is highlighted. -->
 		<section class="card" aria-labelledby="step1-title">
-			<h2 id="step1-title"><span class="step">1</span> Connect your Eulerian account</h2>
+			<h2 id="step1-title"><span class="step">1</span> Choose your data</h2>
 
-			<div v-if="session.mode === 'demo'" class="demo-on">
-				<p>Using synthetic demo data. Nothing is sent to Eulerian.</p>
-				<button type="button" class="ehs-link" @click="session.useCredentials()">Use my credentials instead</button>
+			<div class="source" :class="{ active: session.mode === 'demo' }" data-test="source-demo">
+				<h3>Explore demo data</h3>
+				<p class="ehs-muted">A synthetic online store. No account needed, nothing is sent to Eulerian.</p>
+				<p v-if="session.mode === 'demo'" class="msg ok" role="status">Demo data selected.</p>
+				<button v-else type="button" data-test="demo" class="ehs-btn ehs-btn--primary" @click="chooseDemo">Explore demo data</button>
 			</div>
 
-			<div v-else class="fields" @keydown.enter="canVerify && session.verify()">
-				<fieldset class="residency">
-					<legend>Data residency</legend>
-					<label v-for="r in residencies" :key="r.id" class="choice">
-						<input v-model="residency" type="radio" name="residency" :value="r.id" />
-						{{ r.label }}
+			<p class="or" aria-hidden="true"><span>or</span></p>
+
+			<div class="source" :class="{ active: session.mode !== 'demo' && session.verified }" data-test="source-account">
+				<h3>Connect your Eulerian account</h3>
+				<div v-if="session.mode === 'demo'" class="alt">
+					<p class="ehs-muted">See your own site's data through every head, with your API token.</p>
+					<button type="button" class="ehs-btn" data-test="use-credentials" @click="session.useCredentials()">Use my credentials instead</button>
+				</div>
+
+				<div v-else class="fields" @keydown.enter="canVerify && session.verify()">
+					<fieldset class="residency">
+						<legend>Data residency</legend>
+						<label v-for="r in residencies" :key="r.id" class="choice">
+							<input v-model="residency" type="radio" name="residency" :value="r.id" />
+							{{ r.label }}
+						</label>
+					</fieldset>
+
+					<label class="field">
+						<span>Customer domain</span>
+						<span class="host">
+							<input v-model="customer" data-test="customer" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" />
+							<span class="ehs-muted">.api.eulerian.{{ tld }}</span>
+						</span>
 					</label>
-				</fieldset>
 
-				<label class="field">
-					<span>Customer domain</span>
-					<span class="host">
-						<input v-model="customer" data-test="customer" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" />
-						<span class="ehs-muted">.api.eulerian.{{ tld }}</span>
-					</span>
-				</label>
+					<label class="field">
+						<span>API token</span>
+						<!-- Shown in clear on purpose (project owner decision), so typos are visible. -->
+						<input v-model="token" data-test="token" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" />
+						<small class="ehs-muted">Kept in this tab's memory only and sent only to the Eulerian API.</small>
+					</label>
 
-				<label class="field">
-					<span>API token</span>
-					<!-- Shown in clear on purpose (project owner decision), so typos are visible. -->
-					<input v-model="token" data-test="token" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" />
-					<small class="ehs-muted">Kept in this tab's memory only and sent only to the Eulerian API.</small>
-				</label>
+					<button type="button" data-test="verify" class="ehs-btn ehs-btn--primary" :disabled="!canVerify" @click="session.verify()">
+						{{ session.check.status === 'checking' ? 'Checking…' : 'Verify credentials' }}
+					</button>
 
-				<button type="button" data-test="verify" class="ehs-btn ehs-btn--primary" :disabled="!canVerify" @click="session.verify()">
-					{{ session.check.status === 'checking' ? 'Checking…' : 'Verify credentials' }}
-				</button>
+					<p v-if="session.verified" data-test="check-ok" class="msg ok" role="status">
+						Connected to <strong>{{ host }}</strong> ({{ residencyLabel }}).
+						{{ session.sites.length === 1 ? '1 site' : `${session.sites.length} sites` }}, switchable in the header once inside.
+					</p>
+					<p v-if="session.check.status === 'failed'" data-test="check-error" class="msg err" role="alert">
+						{{ checkMessage(session.check.result, host) }}
+					</p>
 
-				<p v-if="session.verified" data-test="check-ok" class="msg ok" role="status">
-					Connected to <strong>{{ host }}</strong> ({{ residencyLabel }}).
-					{{ session.sites.length === 1 ? '1 site' : `${session.sites.length} sites` }}, switchable in the header once inside.
-				</p>
-				<p v-if="session.check.status === 'failed'" data-test="check-error" class="msg err" role="alert">
-					{{ checkMessage(session.check.result, host) }}
-				</p>
-
-				<details v-if="mockTokens" class="dev">
-					<summary>Mock credentials (dev only)</summary>
-					<p>Customer domains: {{ mockCustomers }}</p>
-					<ul>
-						<li v-for="(desc, t) in mockTokens" :key="t"><code>{{ t }}</code> {{ desc }}</li>
-					</ul>
-				</details>
-			</div>
-
-			<p v-if="session.mode !== 'demo'" class="or">
-				or <button type="button" data-test="demo" class="ehs-link" @click="chooseDemo">Explore with demo data</button>
-			</p>
+					<details v-if="mockTokens" class="dev">
+						<summary>Mock credentials (dev only)</summary>
+						<p>Customer domains: {{ mockCustomers }}</p>
+						<ul>
+							<li v-for="(desc, t) in mockTokens" :key="t"><code>{{ t }}</code> {{ desc }}</li>
+						</ul>
+					</details>
+				</div>
+</div>
 		</section>
 
 		<!-- Step 2: skin and disclaimer -->
 		<section class="card" :class="{ locked: !step2 }" aria-labelledby="step2-title">
 			<h2 id="step2-title"><span class="step">2</span> Choose a head</h2>
-			<p v-if="!step2" class="ehs-muted">Verify your credentials or explore with demo data to continue.</p>
+			<p v-if="!step2" class="ehs-muted">Pick demo data or verify your credentials to continue.</p>
 
 			<template v-else>
 				<div class="skins" role="radiogroup" aria-label="Interface style">
@@ -103,7 +112,8 @@
 
 <script setup>
 import { computed, ref, shallowRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { afterLogin } from '../router/next.js';
 import DisclaimerAck from '../components/DisclaimerAck.vue';
 import { useSessionStore } from '../stores/session.js';
 import { useSkinStore } from '../stores/skin.js';
@@ -116,6 +126,7 @@ import { LOGIN_DISCLAIMER, checkMessage } from '../config/copy.js';
 import { canVerify as canVerifyRule, canEnter } from '../auth/rules.js';
 
 const router = useRouter();
+const route = useRoute();
 const session = useSessionStore();
 const skinStore = useSkinStore();
 const period = usePeriodStore();
@@ -165,7 +176,7 @@ function enter() {
 	}
 	skinStore.select(selected.value);
 	session.enter();
-	router.push({ name: 'app' });
+	router.push(afterLogin(route.query.next));
 }
 
 // Dev-only hint listing the MSW scenarios. The DEV branch is stripped from production builds.
@@ -289,12 +300,48 @@ h2 {
 	background: var(--ehs-err-bg);
 	color: var(--ehs-err);
 }
-.or {
-	margin: 1.25rem 0 0;
-	color: var(--ehs-muted);
+/* The two data sources, one block each; the one in use gets the accent border. */
+.source {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: start;
+	padding: 1rem 1.1rem 1.1rem;
+	border: 1px solid var(--ehs-border);
+	border-radius: var(--ehs-radius);
 }
-.demo-on p {
-	margin: 0 0 0.4rem;
+.source.active {
+	border-color: var(--ehs-accent);
+	box-shadow: 0 0 0 1px var(--ehs-accent);
+}
+.source h3 {
+	margin: 0;
+	font-size: 1rem;
+}
+.source p {
+	margin: 0;
+}
+.source .fields {
+	width: 100%;
+}
+.alt {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: start;
+}
+/* "or" between the blocks: a centred word on a rule. */
+.or {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0.9rem 0;
+	color: var(--ehs-muted);
+	font-size: 0.9rem;
+}
+.or::before,
+.or::after {
+	content: '';
+	flex: 1;
+	border-top: 1px solid var(--ehs-border);
 }
 .dev {
 	font-size: 0.85rem;

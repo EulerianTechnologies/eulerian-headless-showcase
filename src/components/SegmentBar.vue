@@ -1,6 +1,7 @@
 <template>
 	<div class="ehs-segbar" data-test="segment-bar">
 		<button
+			ref="toggleEl"
 			type="button"
 			class="ehs-segbar__toggle"
 			data-test="segments-toggle"
@@ -17,7 +18,7 @@
 			<button type="button" class="ehs-segchip__remove" :aria-label="`${ui.drillClear}: ${segmentName(seg, ui)}`" @click="segments.toggle(seg.id)">×</button>
 		</span>
 
-		<div v-if="open" id="ehs-segpanel" class="ehs-segpanel" data-test="segment-panel" @keydown.esc="close">
+		<div v-if="open" id="ehs-segpanel" ref="panelEl" class="ehs-segpanel" data-test="segment-panel" @keydown.esc="close">
 			<!-- List: pick up to MAX_SELECTED; one filters the screen, more compare. -->
 			<template v-if="!draft">
 				<p class="ehs-segpanel__hint">{{ ui.segmentHint }}</p>
@@ -59,8 +60,8 @@
 							<option v-for="d in dims" :key="d" :value="d">{{ s.label(d) }}</option>
 						</select>
 						<select v-model="c.op" data-test="seg-op" :aria-label="ui.segmentIs">
-							<option value="is">{{ ui.segmentIs }}</option>
-							<option value="isNot">{{ ui.segmentIsNot }}</option>
+							<option value="is">{{ conditionVerb({ dim: c.dim, op: 'is' }, ui) }}</option>
+							<option value="isNot">{{ conditionVerb({ dim: c.dim, op: 'isNot' }, ui) }}</option>
 						</select>
 						<button type="button" class="ehs-segpanel__link" :aria-label="ui.segmentDelete" @click="draft.conditions.splice(i, 1)">×</button>
 					</div>
@@ -85,12 +86,12 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useSkin } from '../skins/context.js';
 import { useSegmentsStore, segmentFilters, segmentError, SEGMENT_DIMENSIONS, MAX_SELECTED, ALL_ID } from '../stores/segments.js';
 import { usePeriodStore } from '../stores/period.js';
 import { query, supports } from '../data/source.js';
-import { segmentName, segmentSummary } from '../skins/segments.js';
+import { segmentName, segmentSummary, conditionVerb } from '../skins/segments.js';
 
 // Segment picker and builder, at the top of every screen. Segments belong to the session, not
 // to the screen: they stay picked across screens and heads, like the period.
@@ -110,6 +111,21 @@ function close() {
 	open.value = false;
 	draft.value = null;
 }
+
+// A press outside the open panel closes it (an unsaved segment draft is dropped, as with Cancel).
+// mousedown, not click: a click inside can re-render the panel (Edit, Save), and by the time the
+// click event arrives its target may no longer be inside it. The Segments button keeps its toggle.
+const panelEl = ref(null);
+const toggleEl = ref(null);
+function onOutside(e) {
+	if (panelEl.value?.contains(e.target) || toggleEl.value?.contains(e.target)) return;
+	close();
+}
+watch(open, (isOpen) => {
+	if (isOpen) document.addEventListener('mousedown', onOutside);
+	else document.removeEventListener('mousedown', onOutside);
+});
+onBeforeUnmount(() => document.removeEventListener('mousedown', onOutside));
 
 // Dimensions the active source can split by (a live site may not declare city or country).
 const probe = (extra) => ({ metrics: ['sessions'], period: period.period, ...extra });

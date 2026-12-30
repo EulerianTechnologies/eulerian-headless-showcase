@@ -41,12 +41,12 @@ None of these shows in demo mode with the shipped skins.
 
 ## Repository settings (once, on GitHub)
 
-- **Pages:** Settings → Pages → Source: GitHub Actions.
+- **Pages:** done Dec 30 2026 (repository public, source GitHub Actions).
 - **Security:** enable private vulnerability reporting (SECURITY.md points to it), Dependabot alerts and security updates.
 - **Branch protection on `main`:** require pull requests and the `build` job of the Pages workflow.
 - **About box:** website set to the Pages URL, description from `package.json`.
 
 ## Release
 
-1. The first commit and push to `main` deploy the site. Check the live URL in demo and live mode, and check the browser console for CSP errors.
+1. Every push to `main` deploys the site (live since Dec 30 2026). Check the live URL in demo and live mode, and check the browser console for CSP errors.
 2. When ready: `git tag -a v1.0.0 -m "v1.0.0"`, `git push origin v1.0.0`, then a GitHub release with the disclaimer in its notes.

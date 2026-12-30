@@ -16,7 +16,7 @@ import WidgetFrame from '../WidgetFrame.vue';
 import { VChart } from '../echarts.js';
 import { useSkin } from '../../skins/context.js';
 import { useWidgetData } from '../../composables/useWidgetData.js';
-import { METRICS } from '../../data/catalog.js';
+import { metricInfo } from '../../data/formulas.js';
 import { segmentName } from '../../skins/segments.js';
 import { readChartTheme, tooltipRow, escapeHtml, compactAxis } from '../chartTheme.js';
 
@@ -81,7 +81,7 @@ const option = computed(() => {
 	const s = skin.value;
 	const type = w.type ?? 'line';
 	const { dates, series } = buildSeries(result, w, s, variants.value);
-	const formatOf = (m) => METRICS[m]?.format ?? 'number';
+	const formatOf = (m) => metricInfo(m)?.format ?? 'number';
 	const axisCount = w.breakdown ? 1 : Math.min(w.metrics.length, 2);
 
 	return {
