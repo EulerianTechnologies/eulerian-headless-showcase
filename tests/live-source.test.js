@@ -1,0 +1,104 @@
+// @vitest-environment node
+import { describe, it, expect, vi } from 'vitest';
+import { createLiveSource } from '../src/data/liveSource.js';
+
+// HTTP behaviour of the live source with a fake fetch: load limits, cache, retries, token use.
+const SEPT = { from: '2026-09-01', to: '2026-09-30' };
+const ACCOUNT = { residency: 'eu', customer: 'dem', token: 'secret-token', site: 'demo-fr' };
+
+function fakeApi({ rateLimitFirst = false } = {}) {
+	const calls = [];
+	let inFlight = 0;
+	let maxInFlight = 0;
+	let limited = rateLimitFirst;
+	const json = (body, status = 200, headers = {}) => ({ ok: status < 400, status, headers: new Map(Object.entries(headers)), json: async () => body });
+	const fetchImpl = vi.fn(async (url, init) => {
+		calls.push({ url, init });
+		inFlight++;
+		maxInFlight = Math.max(maxInFlight, inFlight);
+		await new Promise((r) => setTimeout(r, 5));
+		inFlight--;
+		if (url.endsWith('/db/dedimension/search.json?limit=500&dedimension-active=Y')) {
+			return json({ error: false, data: { fields: [{ name: 'dedimension_name' }, { name: 'desource_id' }], rows: [['Page', '1']] } });
+		}
+		if (url.endsWith('/db/mdevicetype/getall.json')) {
+			return json({ error: false, data: { fields: [{ name: 'mdevicetype_id' }, { name: 'mdevicetype_name' }], rows: [['2', 'Phone']] } });
+		}
+		if (url.endsWith('/db/view/get_all_name.json')) {
+			const fields = ['view_id', 'view_name', 'view_dflt', 'view_type'].map((name) => ({ name }));
+			return json({ error: false, data: { fields, rows: [['2', 'Last Clic', 'Y', 'singletouch'], ['1', 'Dernier levier payant', 'N', 'singletouch']] } });
+		}
+		if (limited) {
+			limited = false;
+			return json({ error: true }, 429, { 'Retry-After': '0' });
+		}
+		const [rep] = JSON.parse(init.body).reports;
+		const columnHeader = [...rep.dimensions, ...rep.metrics].map((x) => ({ field: x.field }));
+		// KPIs read the GLOBAL lever of rt#deincoming; rt#website answers one row per site.
+		const first = rep.kind === 'rt#deincoming' ? 'GLOBAL' : 'demo-fr';
+		return json({ error: false, data: { content: { columnHeader, data: [[first, ...rep.metrics.map(() => 7)]] } } });
+	});
+	return { fetchImpl, calls, max: () => maxInFlight };
+}
+
+describe('live source', () => {
+	it('never sends more than 2 requests at once, and caches identical reports', async () => {
+		const api = fakeApi();
+		const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });
+		const qs = ['sessions', 'pageviews', 'users', 'leads', 'sessions'].map((m) => src.query({ metrics: [m], period: SEPT }));
+		const results = await Promise.all(qs);
+		expect(results.map((r) => Object.values(r.totals)[0])).toEqual([7, 7, 7, 7, 7]);
+		expect(api.max()).toBeLessThanOrEqual(2);
+		const reports = api.calls.filter((c) => c.url.endsWith('flat_aggregate.json'));
+		expect(reports).toHaveLength(4); // the second "sessions" query came from the cache
+		expect(results[0].meta).toMatchObject({ source: 'live', kind: 'deincoming' });
+	});
+
+	it('retries after a 429, honouring Retry-After', async () => {
+		const api = fakeApi({ rateLimitFirst: true });
+		const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });
+		const r = await src.query({ metrics: ['sessions'], period: SEPT });
+		expect(r.totals.sessions).toBe(7);
+		expect(api.calls.filter((c) => c.url.endsWith('flat_aggregate.json'))).toHaveLength(2);
+	});
+
+	it('calls only the customer host for the site, with the token only in the header', async () => {
+		const api = fakeApi();
+		const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });
+		await src.query({ metrics: ['sessions'], period: SEPT });
+		for (const c of api.calls) {
+			expect(c.url.startsWith('https://dem.api.eulerian.com/ea/v2/ea/demo-fr/')).toBe(true);
+			expect(c.url).not.toContain('secret-token');
+			expect(c.init.body ?? '').not.toContain('secret-token');
+			expect(c.init.headers.Authorization).toBe('Bearer secret-token');
+			expect(c.init.credentials).toBe('omit');
+		}
+	});
+
+	it('refuses undeclared dimensions once discovery has answered', async () => {
+		const src = createLiveSource(ACCOUNT, { fetchImpl: fakeApi().fetchImpl });
+		await src.ready;
+		expect(src.supports({ metrics: ['sessions'], dimensions: ['page'], period: SEPT })).toBe(true);
+		expect(src.supports({ metrics: ['sessions'], dimensions: ['country'], period: SEPT })).toBe(false);
+		await expect(src.query({ metrics: ['sessions'], dimensions: ['country'], period: SEPT })).rejects.toThrow(/not a declared/);
+	});
+
+	it('lists the attribution rules (db/view), by id, and none when they cannot be read', async () => {
+		const src = createLiveSource(ACCOUNT, { fetchImpl: fakeApi().fetchImpl });
+		expect(await src.attributionRules).toEqual([
+			{ id: 1, name: 'Dernier levier payant', isDefault: false, type: 'singletouch' },
+			{ id: 2, name: 'Last Clic', isDefault: true, type: 'singletouch' },
+		]);
+		const denied = vi.fn(async () => ({ ok: true, status: 200, headers: new Map(), json: async () => ({ error: true, error_code: 'ACTION_NOTAUTH' }) }));
+		const refused = createLiveSource(ACCOUNT, { fetchImpl: denied });
+		await expect(refused.ready).rejects.toThrow(); // discovery fails too: expected, not part of this check
+		expect(await refused.attributionRules).toEqual([]);
+	});
+
+	it('an attribution rule reaches the channel report only', async () => {
+		const api = fakeApi();
+		const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });
+		const res = await src.query({ metrics: ['sessions'], dimensions: ['channel'], period: SEPT, attribution: 6 });
+		expect(res.meta.request[0].reports[0].segmentFilterClauses).toEqual([{ field: 'attributionrule', operator: 'IN', value: [6] }]);
+	});
+});

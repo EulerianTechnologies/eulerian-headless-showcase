@@ -1,0 +1,86 @@
+/* Vendor-neutral base for the showcase chrome (login, about, headless). Skin themes override
+   their own custom properties inside the skin shell from M3. */
+:root {
+	--ehs-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--ehs-bg: #f4f5f7;
+	--ehs-surface: #ffffff;
+	--ehs-fg: #1b1d22;
+	--ehs-muted: #5f6470;
+	--ehs-border: #dde0e6;
+	--ehs-accent: #2f4fd8; /* placeholder until Eulerian brand assets arrive (open item) */
+	--ehs-accent-fg: #ffffff;
+	--ehs-ok: #1d7a46;
+	--ehs-ok-bg: #e6f4ec;
+	--ehs-err: #b3261e;
+	--ehs-err-bg: #fbeaea;
+	--ehs-radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: var(--ehs-font);
+	font-size: 15px;
+	line-height: 1.45;
+	background: var(--ehs-bg);
+	color: var(--ehs-fg);
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+.ehs-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	padding: 0.55rem 1rem;
+	border: 1px solid var(--ehs-border);
+	border-radius: var(--ehs-radius);
+	background: var(--ehs-surface);
+	cursor: pointer;
+}
+.ehs-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.ehs-btn--primary {
+	background: var(--ehs-accent);
+	border-color: var(--ehs-accent);
+	color: var(--ehs-accent-fg);
+	font-weight: 600;
+}
+.ehs-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ehs-accent);
+	text-decoration: underline;
+	cursor: pointer;
+}
+.ehs-muted {
+	color: var(--ehs-muted);
+}
+:focus-visible {
+	outline: 2px solid var(--ehs-accent);
+	outline-offset: 2px;
+}
+
+/* Visually hidden, still read by screen readers. */
+.ehs-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

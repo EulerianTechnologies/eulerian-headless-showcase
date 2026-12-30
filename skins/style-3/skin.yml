@@ -1,0 +1,115 @@
+id: style-3
+label: "Style #3"
+order: 3
+
+shell:
+  nav: top
+  dateRange: screen
+  brand: Workspace · Atelier Boréal (report suite)
+
+labels:
+  sessions: Visits
+  users: Unique Visitors
+  daily_users: Daily Unique Visitors
+  pageviews: Page Views
+  bounce_rate: Bounce Rate
+  avg_time_on_page: Time Spent on Page (seconds)
+  pages_per_session: Page Views per Visit
+  conversions: Orders
+  revenue: Revenue
+  conversion_rate: Conversion Rate
+  avg_order_value: Revenue per Order
+  leads: Leads
+  lead_revenue: Lead Value
+  entrances: Entries
+  exits: Exits
+  channel: Marketing Channel
+  source: Referring Domain
+  campaign: Tracking Code
+  device: Mobile Device Type
+  browser: Browser
+  os: Operating Systems
+  country: Countries
+  city: Cities
+  page: Page
+  landing_page: Entry Page
+  page_group: Site Section
+
+values:
+  channel:
+    SEO: Natural Search
+    SEA: Paid Search
+    Direct: Direct
+    Social: Social Networks
+    Emailing: Email
+    Affiliation: Affiliate
+    Display: Display
+    Referral: Referring Domains
+  device: { desktop: Other, mobile: Mobile Phone, tablet: Tablet }
+  country: { FR: France, CA: Canada, BE: Belgium, CH: Switzerland, US: United States, DE: Germany, GB: United Kingdom }
+
+formats:
+  number: "1,234"
+  decimal: "1.23"
+  percent: "12.3%"
+  currency: "€1,234.56"
+  duration: s
+  date: "MMM d, yyyy"
+  dateShort: "MMM d"
+
+ui:
+  dimensions: Dimensions
+  metrics: Metrics
+  breakdown: Break down by
+  total: Total
+  compare: Compare time periods
+
+nav:
+  - { label: Freeform, screen: overview }
+  - { label: Marketing Channels, screen: channels }
+  - { label: Pages, screen: pages }
+  - { label: Technology, screen: technology }
+  - { label: Geography, screen: geography }
+  - { label: Campaigns, screen: campaigns }
+
+screens:
+  overview:
+    title: Freeform panel
+    widgets:
+      - { component: KpiTile, metrics: [sessions, users, pageviews, conversions, revenue], layout: tiles }
+      - { component: TimeSeriesChart, title: Visits, metrics: [sessions], height: 240, span: 12 }
+      - component: FreeformTable
+        title: Freeform table
+        rows: [channel]
+        metrics: [sessions, users, conversions, revenue]
+        bars: true
+        percent: true
+        rail:
+          dimensions: [channel, source, campaign, device, browser, os, country, city, page, page_group, landing_page]
+          metrics: [sessions, users, daily_users, pageviews, pages_per_session, bounce_rate, avg_time_on_page, conversions, revenue, conversion_rate, avg_order_value, leads, lead_revenue, entrances, exits]
+  channels:
+    title: Marketing Channels
+    widgets:
+      - { component: TimeSeriesChart, title: Visits by Marketing Channel, metrics: [sessions], breakdown: channel, top: 6, type: bar, stack: true, legend: true, height: 280 }
+      - { component: FreeformTable, rows: [channel], columns: device, top: 3, metrics: [sessions, revenue], bars: true, percent: true }
+  pages:
+    title: Pages
+    widgets:
+      - { component: FreeformTable, rows: [page], metrics: [pageviews, avg_time_on_page, entrances, exits, bounce_rate], bars: true, percent: true, pageSize: 20 }
+  technology:
+    title: Technology panel
+    widgets:
+      - { component: FreeformTable, title: Browser by Device type, rows: [browser], columns: device, top: 3, metrics: [sessions], bars: true, percent: true }
+      - { component: FreeformTable, title: Operating Systems, rows: [os], metrics: [sessions, users, conversions], bars: true, percent: true }
+  geography:
+    title: Geography panel
+    widgets:
+      - { component: BreakdownChart, metric: sessions, dimension: country, type: bar, top: 8, height: 240 }
+      - { component: FreeformTable, title: Countries, rows: [country], metrics: [sessions, conversions, revenue], bars: true, percent: true, span: 6 }
+      - { component: FreeformTable, title: Cities, rows: [city], metrics: [sessions, revenue], bars: true, percent: true, span: 6 }
+  campaigns:
+    title: Campaigns panel
+    widgets:
+      - { component: TimeSeriesChart, metrics: [revenue], breakdown: campaign, top: 5, legend: true, height: 240 }
+      - { component: FreeformTable, title: Tracking Code, rows: [campaign], metrics: [sessions, conversions, revenue], bars: true, percent: true, span: 6 }
+      - { component: FreeformTable, title: Referring Domains, rows: [source], metrics: [sessions, conversions, revenue], bars: true, percent: true, span: 6 }

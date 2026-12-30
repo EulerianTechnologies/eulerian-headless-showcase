@@ -1,0 +1,101 @@
+/* Style #2: light grey canvas, rounded white cards, blue accents, roomy spacing.
+   Recreated from scratch; no third-party CSS, fonts or icons. */
+[data-skin='style-2'] {
+	--skin-font: Roboto, Arial, Helvetica, sans-serif;
+	--skin-font-size: 14px;
+	--skin-bg: #f1f3f4;
+	--skin-fg: #202124;
+	--skin-muted: #5f6368;
+	--skin-border: #dadce0;
+	--skin-accent: #1a73e8;
+	--skin-radius: 8px;
+	--skin-gap: 16px;
+	--skin-header-bg: #ffffff;
+	--skin-header-height: 64px;
+	--skin-nav-bg: #ffffff;
+	--skin-nav-fg: #3c4043;
+	--skin-nav-width: 248px;
+	--skin-nav-active-bg: #e8f0fe;
+	--skin-nav-active-fg: #1967d2;
+	--skin-nav-heading-fg: #3c4043;
+	--skin-widget-title-size: 14px;
+	--skin-kpi-value-size: 28px;
+	--skin-good: #188038;
+	--skin-bad: #d93025;
+	--skin-table-totals-bg: #f8f9fa;
+	--chart-1: #1a73e8;
+	--chart-2: #12b5cb;
+	--chart-3: #e52592;
+	--chart-4: #f9ab00;
+	--chart-5: #9334e6;
+	--chart-6: #7cb342;
+	--chart-7: #e8710a;
+	--chart-8: #8ab4f8;
+	--chart-grid: #e8eaed;
+	--chart-axis: #5f6368;
+	--chart-line-width: 2;
+	--chart-compare: #8ab4f8;
+}
+
+[data-skin='style-2'] .ehs-skin__header {
+	border-bottom: 1px solid #dadce0;
+}
+[data-skin='style-2'] .ehs-skin__brand {
+	font-size: 18px;
+	font-weight: 400;
+	color: #5f6368;
+}
+[data-skin='style-2'] .ehs-skin__nav {
+	border-right: 0;
+	padding-top: 0.5rem;
+}
+[data-skin='style-2'] .ehs-nav__item,
+[data-skin='style-2'] .ehs-nav__heading {
+	margin-right: 0.75rem;
+	border-radius: 0 999px 999px 0;
+}
+[data-skin='style-2'] .ehs-nav__heading {
+	font-weight: 500;
+}
+[data-skin='style-2'] .ehs-nav__item.is-active {
+	font-weight: 500;
+}
+[data-skin='style-2'] .ehs-skin__screentitle {
+	font-size: 22px;
+	font-weight: 400;
+}
+[data-skin='style-2'] .ehs-widget {
+	border: 0;
+	box-shadow: 0 1px 2px rgb(60 64 67 / 30%), 0 1px 3px 1px rgb(60 64 67 / 15%);
+}
+[data-skin='style-2'] .ehs-widget__title {
+	font-weight: 500;
+	color: #3c4043;
+}
+[data-skin='style-2'] .ehs-kpis--tiles {
+	gap: 0;
+}
+[data-skin='style-2'] .ehs-kpi {
+	padding: 0.25rem 1rem 0.5rem;
+	border-bottom: 3px solid transparent;
+}
+[data-skin='style-2'] .ehs-kpi:first-child {
+	border-bottom-color: #1a73e8;
+}
+[data-skin='style-2'] .ehs-kpi__label {
+	font-size: 13px;
+}
+[data-skin='style-2'] .ehs-kpi__value {
+	font-weight: 400;
+}
+[data-skin='style-2'] .ehs-table th {
+	font-weight: 500;
+	color: #3c4043;
+	border-bottom: 1px solid #dadce0;
+}
+[data-skin='style-2'] .ehs-table td {
+	border-bottom-color: #f1f3f4;
+}
+[data-skin='style-2'] .ehs-range select {
+	border-radius: 4px;
+}

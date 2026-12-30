@@ -1,0 +1,83 @@
+id: style-7
+label: "Style #7"
+order: 7
+
+shell:
+  nav: left
+  dateRange: screen
+  brand: Atelier Boréal · Production
+
+labels:
+  users: Active users
+  daily_users: Daily active users
+  sessions: Sessions
+  pageviews: Page views
+  avg_time_on_page: Average time on page
+  page_group: Page type
+  page: Page path
+  landing_page: First page
+  conversions: Purchases
+  revenue: Revenue
+  conversion_rate: Purchase conversion
+  avg_order_value: Average purchase value
+  leads: Lead submissions
+  lead_revenue: Lead value
+  channel: Acquisition channel
+  device: Platform
+  country: Country
+  browser: Platform
+  os: OS
+
+values:
+  device: { desktop: Web (desktop), mobile: Web (mobile), tablet: Web (tablet) }
+  country: { FR: France, CA: Canada, BE: Belgium, CH: Switzerland, US: United States, DE: Germany, GB: United Kingdom }
+
+formats:
+  number: "1,234"
+  decimal: "1.2"
+  percent: "12.3%"
+  currency: "€1,234.56"
+  duration: "m s"
+  date: "MMM d, yyyy"
+  dateShort: "MMM d"
+
+ui:
+  secondary: "Group by"
+  presets: { last7: Last 7 days, last28: Last 28 days, last30: Last 30 days, thisMonth: This month, lastMonth: Last month, last90: Last 90 days, custom: Custom }
+  compare: Compare to past
+
+nav:
+  - { label: Home dashboard, screen: overview, icon: home }
+  - { label: Page views, screen: views, icon: eye }
+  - { label: Revenue, screen: revenue, icon: cart }
+  - { label: Users, screen: users, icon: users }
+
+screens:
+  overview:
+    title: Product dashboard
+    widgets:
+      - { component: TimeSeriesChart, title: Active users, metrics: [users], headline: true, height: 200, span: 6 }
+      - { component: TimeSeriesChart, title: Daily active users, metrics: [daily_users], headline: true, height: 200, span: 6 }
+      - { component: TimeSeriesChart, title: Page views by page type, metrics: [pageviews], breakdown: page_group, top: 6, legend: true, height: 280, span: 8 }
+      - { component: DataTable, title: Top page types, dimensions: [page_group], metrics: [pageviews], totals: none, pageSize: 8, span: 4 }
+      - { component: TimeSeriesChart, title: Purchases, metrics: [conversions], headline: true, type: bar, height: 200, span: 6 }
+      - { component: TimeSeriesChart, title: Cart views, metrics: [pageviews], filters: [{ dim: page_group, op: eq, value: cart }], headline: true, height: 200, span: 6 }
+  views:
+    title: Page views
+    widgets:
+      - { component: TimeSeriesChart, title: Page views by page type, metrics: [pageviews], breakdown: page_group, top: 8, type: area, stack: true, legend: true, height: 320 }
+      - { component: DataTable, title: Page types, dimensions: [page_group], metrics: [pageviews, sessions], totals: top, search: true, span: 5 }
+      - { component: DataTable, title: Products viewed, dimensions: [page], metrics: [pageviews, sessions], filters: [{ dim: page_group, op: eq, value: product }], totals: top, search: true, span: 7 }
+  revenue:
+    title: Revenue
+    widgets:
+      - { component: TimeSeriesChart, title: Revenue, metrics: [revenue], headline: true, height: 240, span: 8 }
+      - { component: KpiTile, metrics: [conversions, conversion_rate, avg_order_value, leads, lead_revenue], layout: list, span: 4 }
+      - { component: DataTable, title: Revenue by acquisition channel, dimensions: [channel], metrics: [users, conversions, revenue, leads], totals: bottom, secondary: [source, campaign, device, browser, os, country, city], drill: [source, campaign] }
+  users:
+    title: Users
+    widgets:
+      - { component: TimeSeriesChart, title: Active users by Country, metrics: [daily_users], breakdown: country, top: 5, legend: true, headline: true, height: 240, span: 6 }
+      - { component: TimeSeriesChart, title: Active users by Device Type, metrics: [daily_users], breakdown: device, legend: true, headline: true, height: 240, span: 6 }
+      - { component: BreakdownChart, title: Users by OS, metric: users, dimension: os, type: bar, height: 240, span: 6 }
+      - { component: DataTable, title: Users by Platform, dimensions: [browser], metrics: [users, sessions], totals: none, span: 6 }

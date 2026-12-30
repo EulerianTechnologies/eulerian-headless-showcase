@@ -1,0 +1,172 @@
+/* Style #4: light and flat. Pale grey side panel of white list items marked with a coloured
+   left bar (blue for properties, orange-red for metrics), white work area split by hairlines,
+   navy pill buttons, thin chart lines led by near-black.
+   Recreated from scratch; no third-party CSS, fonts or icons. */
+[data-skin='style-4'] {
+	--skin-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	--skin-font-size: 13px;
+	--skin-bg: #ffffff;
+	--skin-fg: #1d2129;
+	--skin-muted: #6f7582;
+	--skin-border: #e4e6ea;
+	--skin-surface: #ffffff;
+	--skin-accent: #2c4a8c;
+	--skin-radius: 4px;
+	--skin-gap: 16px;
+	--skin-shadow: none;
+	--skin-header-bg: #ffffff;
+	--skin-header-height: 52px;
+	--skin-nav-bg: #f3f4f6;
+	--skin-nav-fg: #1d2129;
+	--skin-nav-width: 210px;
+	--skin-nav-active-bg: #ffffff;
+	--skin-nav-active-fg: #1d2129;
+	--skin-nav-heading-fg: #6f7582;
+	--skin-widget-title-size: 13px;
+	--skin-kpi-value-size: 24px;
+	--skin-table-head-bg: #f7f8f9;
+	--skin-table-totals-bg: #f7f8f9;
+	--skin-table-font-size: 12.5px;
+	--skin-ff-dim: #3f6fc4;
+	--skin-ff-metric: #e8573c;
+	--chart-1: #2b2f36;
+	--chart-2: #f2a03d;
+	--chart-3: #5b8fd9;
+	--chart-4: #e8573c;
+	--chart-5: #6cc28a;
+	--chart-6: #9b7fd1;
+	--chart-7: #4fb8c4;
+	--chart-8: #b5bac3;
+	--chart-compare: #b5bac3;
+	--chart-grid: #eceef1;
+	--chart-axis: #6f7582;
+	--chart-area-opacity: 0.06;
+	--chart-line-width: 1.5;
+}
+
+/* Header: white strip, hairline dividers. */
+[data-skin='style-4'] .ehs-skin__header {
+	border-bottom: 1px solid #e4e6ea;
+}
+[data-skin='style-4'] .ehs-skin__brand {
+	font-weight: 600;
+	font-size: 14px;
+}
+[data-skin='style-4'] .ehs-range select,
+[data-skin='style-4'] .ehs-range input[type='date'] {
+	border-color: #dfe2e6;
+	border-radius: 4px;
+}
+
+/* Side panel: grey ground, stacked white items with a blue left marker. */
+[data-skin='style-4'] .ehs-skin__nav {
+	padding: 0.75rem 0.6rem;
+	border-right: 1px solid #e4e6ea;
+}
+[data-skin='style-4'] .ehs-nav__item {
+	position: relative;
+	margin-bottom: 4px;
+	padding: 0.55rem 0.75rem 0.55rem 0.9rem;
+	background: #ffffff;
+	border: 1px solid #e7e9ec;
+	border-radius: 3px;
+	color: #1d2129;
+}
+[data-skin='style-4'] .ehs-nav__item::before {
+	position: absolute;
+	top: 0.5rem;
+	bottom: 0.5rem;
+	left: 0.4rem;
+	width: 2px;
+	border-radius: 1px;
+	background: #c9cdd4;
+	content: '';
+}
+[data-skin='style-4'] .ehs-nav__item:hover {
+	background: #ffffff;
+	border-color: #cfd3d9;
+}
+[data-skin='style-4'] .ehs-nav__item.is-active {
+	border-color: #cfd8ea;
+	font-weight: 600;
+}
+[data-skin='style-4'] .ehs-nav__item.is-active::before {
+	background: #3f6fc4;
+}
+
+/* Work area: white, widgets separated by hairlines rather than floating cards. */
+[data-skin='style-4'] .ehs-skin__screentitle {
+	font-size: 15px;
+	font-weight: 600;
+}
+[data-skin='style-4'] .ehs-widget {
+	border-color: #e4e6ea;
+}
+[data-skin='style-4'] .ehs-widget__head {
+	padding: 0.6rem 0.9rem;
+	border-bottom: 1px solid #eceef1;
+}
+[data-skin='style-4'] .ehs-widget__title {
+	font-weight: 600;
+}
+
+/* KPIs: small grey label over a plain figure. */
+[data-skin='style-4'] .ehs-kpi__value {
+	font-weight: 600;
+}
+
+/* Tables: grey header band, small medium-weight column titles. */
+[data-skin='style-4'] .ehs-table th {
+	color: #4a505c;
+	font-weight: 600;
+	font-size: 12px;
+}
+
+/* Data Query: the components panel and its white marked items. */
+[data-skin='style-4'] .ehs-ff__rail {
+	gap: 4px;
+	margin: -0.75rem 0 -1rem -1rem;
+	padding: 0.75rem 0.6rem;
+	background: #f3f4f6;
+	border-right: 1px solid #e4e6ea;
+}
+[data-skin='style-4'] .ehs-ff__railhead {
+	font-size: 10.5px;
+	color: #6f7582;
+}
+[data-skin='style-4'] .ehs-ff__item {
+	position: relative;
+	padding: 0.45rem 0.6rem 0.45rem 0.85rem;
+	background: #ffffff;
+	border: 1px solid #e7e9ec;
+	border-radius: 3px;
+}
+[data-skin='style-4'] .ehs-ff__item.is-dimension::before,
+[data-skin='style-4'] .ehs-ff__item.is-metric::before {
+	position: absolute;
+	top: 0.4rem;
+	bottom: 0.4rem;
+	left: 0.35rem;
+	width: 2px;
+	height: auto;
+	margin: 0;
+	border-radius: 1px;
+}
+[data-skin='style-4'] .ehs-ff__item:hover:not(:disabled) {
+	background: #ffffff;
+	border-color: #cfd3d9;
+}
+[data-skin='style-4'] .ehs-ff__item.is-on {
+	color: #1d2129;
+}
+[data-skin='style-4'] .ehs-ff__item.is-dimension.is-on {
+	background: #edf2fb;
+	border-color: #c9d7ef;
+}
+[data-skin='style-4'] .ehs-ff__item.is-metric.is-on {
+	background: #fdf0ec;
+	border-color: #f3d0c6;
+}
+[data-skin='style-4'] .ehs-ff__tools select {
+	border-radius: 4px;
+}

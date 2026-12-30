@@ -1,0 +1,17 @@
+# A brand-new skin written only as YAML: used to prove that adding a skin needs no code change.
+id: test
+label: "Style #50"
+order: 50
+shell: { nav: top, dateRange: header, brand: Test console }
+labels: { sessions: Trips, revenue: Cash in, channel: Way in }
+values: { channel: { SEO: Search, Direct: Typed } }
+formats: { number: "1.234", currency: "1.234,56 €", percent: "12,3 %" }
+nav:
+  - { label: Home, screen: overview }
+  - { label: Ways in, screen: channels }
+screens:
+  overview:
+    - { component: KpiTile, metrics: [sessions, revenue, bounce_rate] }
+    - { component: TimeSeriesChart, metrics: [sessions], granularity: week }
+  channels:
+    - { component: DataTable, dimensions: [channel], metrics: [sessions, revenue] }

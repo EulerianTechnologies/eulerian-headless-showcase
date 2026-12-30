@@ -1,0 +1,287 @@
+/* Showcase features (go headless, all heads, anatomy): neutral chrome outside any skin. */
+
+/* ---------- Showcase bar links ---------- */
+.ehs-bar__links {
+	display: flex;
+	gap: 0.75rem;
+}
+.ehs-bar__links a {
+	color: #b9bdc7;
+	text-decoration: none;
+}
+.ehs-bar__links a:hover,
+.ehs-bar__links a.router-link-active {
+	color: #ffffff;
+}
+
+/* ---------- Go headless ---------- */
+.ehs-stage {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+/* Neutral on purpose: the same button in every head. */
+.ehs-headless-btn {
+	padding: 0.3rem 0.7rem;
+	border: 1px dashed currentColor;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: 600 12px/1.2 var(--ehs-font);
+	letter-spacing: 0.02em;
+	cursor: pointer;
+	opacity: 0.8;
+}
+.ehs-headless-btn:hover,
+.ehs-headless-btn:focus-visible {
+	opacity: 1;
+}
+.ehs-head-leave-active {
+	transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+}
+.ehs-head-enter-active {
+	transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.ehs-head-leave-to {
+	opacity: 0;
+	transform: translateY(-2rem) scale(0.97);
+	filter: blur(2px);
+}
+.ehs-head-enter-from {
+	opacity: 0;
+	transform: translateY(1rem);
+}
+.ehs-headless {
+	flex: 1;
+	padding: 1.25rem 1rem 2rem;
+	background: #0f1115;
+	color: #d7dae0;
+	font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	animation: ehs-headless-in 0.35s 0.35s both; /* appears as the head finishes leaving */
+}
+@keyframes ehs-headless-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.ehs-headless__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: flex-start;
+	justify-content: space-between;
+	max-width: 72rem;
+	margin: 0 auto 1rem;
+}
+.ehs-headless__head h2 {
+	margin: 0 0 0.25rem;
+	color: #ffffff;
+	font-size: 16px;
+}
+.ehs-headless__head p {
+	margin: 0;
+	color: #9aa0ab;
+}
+.ehs-headless__widget {
+	max-width: 72rem;
+	margin: 0 auto 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid #2a2e37;
+	border-radius: 6px;
+}
+.ehs-headless__widget h3 {
+	margin: 0 0 0.5rem;
+	color: #ffffff;
+	font-size: 13px;
+}
+.ehs-headless__widget h3 small {
+	color: #7d8491;
+	font-weight: 400;
+}
+.ehs-headless__query + .ehs-headless__query {
+	margin-top: 0.75rem;
+	padding-top: 0.75rem;
+	border-top: 1px dashed #2a2e37;
+}
+.ehs-headless summary {
+	color: #8ab4ff;
+	cursor: pointer;
+}
+.ehs-headless pre {
+	max-height: 18rem;
+	overflow: auto;
+	margin: 0.4rem 0 0.6rem;
+	padding: 0.6rem;
+	border-radius: 4px;
+	background: #171a20;
+	color: #c9d1d9;
+	font-size: 12px;
+}
+.ehs-headless__tablewrap {
+	overflow-x: auto;
+	margin-top: 0.4rem;
+}
+.ehs-headless__table {
+	border-collapse: collapse;
+	font-size: 12px;
+}
+.ehs-headless__table th,
+.ehs-headless__table td {
+	padding: 0.2rem 0.9rem 0.2rem 0;
+	text-align: left;
+	white-space: nowrap;
+}
+.ehs-headless__table th {
+	color: #7d8491;
+	font-weight: 400;
+	border-bottom: 1px solid #2a2e37;
+}
+.ehs-headless__table .is-metric {
+	text-align: right;
+}
+.ehs-headless__table tfoot td {
+	border-top: 1px solid #2a2e37;
+	color: #ffffff;
+}
+.ehs-headless__note {
+	margin: 0.3rem 0 0;
+	color: #7d8491;
+}
+@media (prefers-reduced-motion: reduce) {
+	.ehs-head-leave-active,
+	.ehs-head-enter-active {
+		transition: none;
+	}
+	.ehs-headless {
+		animation: none;
+	}
+}
+
+/* ---------- Neutral pages (all heads, anatomy, about) ---------- */
+.ehs-page {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--ehs-bg);
+}
+.ehs-page__body {
+	width: 100%;
+	max-width: 76rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem 3rem;
+	box-sizing: border-box;
+}
+.ehs-page__body {
+	flex: 1; /* pushes the footer to the bottom of short pages */
+}
+.ehs-page__footer {
+	width: 100%;
+	max-width: 76rem;
+	margin: 0 auto;
+	padding: 1rem;
+	box-sizing: border-box;
+	border-top: 1px solid var(--ehs-border);
+	color: var(--ehs-muted);
+	font-size: 0.8rem;
+}
+.ehs-page__body h1 {
+	margin: 0 0 0.4rem;
+	font-size: 1.5rem;
+}
+.ehs-page__lede {
+	margin: 0 0 1.25rem;
+	color: var(--ehs-muted);
+	max-width: 48rem;
+}
+
+/* All heads: one tile per skin, each a real skin (data-skin) at its native size. */
+.ehs-heads__controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	margin-bottom: 1rem;
+}
+.ehs-heads__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+	gap: 1rem;
+}
+.ehs-tile {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--ehs-border);
+	border-radius: var(--ehs-radius);
+}
+.ehs-tile__label {
+	padding: 0.35rem 0.75rem;
+	background: #15171c;
+	color: #e9eaee;
+	font: 600 12px/1.4 var(--ehs-font);
+}
+.ehs-tile .ehs-skin__main {
+	padding: 0.75rem;
+}
+
+/* Anatomy */
+.ehs-anatomy__table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--ehs-surface);
+	border: 1px solid var(--ehs-border);
+	border-radius: var(--ehs-radius);
+	font-variant-numeric: tabular-nums;
+}
+.ehs-anatomy__table th,
+.ehs-anatomy__table td {
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--ehs-border);
+	text-align: right;
+	white-space: nowrap;
+}
+.ehs-anatomy__table th:first-child,
+.ehs-anatomy__table td:first-child {
+	text-align: left;
+}
+.ehs-anatomy__table th {
+	color: var(--ehs-muted);
+	font-weight: 600;
+	font-size: 12px;
+}
+.ehs-anatomy__bar {
+	width: 12rem;
+}
+.ehs-anatomy__bar span {
+	display: block;
+	height: 0.55rem;
+	border-radius: 3px;
+	background: var(--ehs-accent);
+}
+.ehs-anatomy__vault {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+	gap: 0.75rem;
+	margin: 0 0 1.5rem;
+}
+.ehs-anatomy__fact {
+	padding: 0.9rem 1rem;
+	background: var(--ehs-surface);
+	border: 1px solid var(--ehs-border);
+	border-radius: var(--ehs-radius);
+}
+.ehs-anatomy__fact strong {
+	display: block;
+	font-size: 1.5rem;
+}
+.ehs-anatomy__fact span {
+	color: var(--ehs-muted);
+	font-size: 12px;
+}
+.ehs-anatomy__table-wrap {
+	overflow-x: auto;
+}

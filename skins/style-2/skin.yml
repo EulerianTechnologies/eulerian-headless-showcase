@@ -1,0 +1,162 @@
+id: style-2
+label: "Style #2"
+order: 2
+
+shell:
+  nav: left
+  dateRange: screen
+  brand: Analytics · Atelier Boréal
+
+labels:
+  users: Total users
+  daily_users: Daily active users
+  sessions: Sessions
+  bounce_rate: Bounce rate
+  avg_time_on_page: Average time on page
+  leads: Leads
+  lead_revenue: Lead value
+  avg_order_value: Average purchase revenue
+  conversion_rate: Session conversion rate
+  conversions: Transactions
+  revenue: Total revenue
+  pageviews: Views
+  entrances: Entrances
+  exits: Exits
+  channel: Session default channel group
+  source: Session source
+  page: Page title
+  country: Country
+  device: Device category
+  landing_page: Landing page
+  page_group: Content group
+  browser: Browser
+  os: Operating system
+  city: City
+  campaign: Session campaign
+
+values:
+  channel:
+    SEO: Organic Search
+    SEA: Paid Search
+    Direct: Direct
+    Social: Organic Social
+    Emailing: Email
+    Affiliation: Affiliates
+    Display: Display
+    Referral: Referral
+  country: { FR: France, CA: Canada, BE: Belgium, CH: Switzerland, US: United States, DE: Germany, GB: United Kingdom }
+
+formats:
+  number: "1,234"
+  decimal: "1.23"
+  percent: "12.34%"
+  currency: "€1,234.56"
+  duration: "m s"
+  date: "MMM d, yyyy"
+  dateShort: "MMM d"
+
+ui:
+  secondary: "+ Add dimension"
+  presets: { last7: Last 7 days, last28: Last 28 days, last30: Last 30 days, thisMonth: This month, lastMonth: Last month, last90: Last 90 days, custom: Custom }
+  compare: Compare
+  dimensions: Dimensions
+  metrics: Metrics
+  breakdown: Columns
+
+nav:
+  - { label: Reports snapshot, screen: overview, icon: home }
+  - label: Acquisition
+    icon: signpost
+    children:
+      - { label: Traffic acquisition, screen: acquisition }
+      - { label: Campaigns, screen: campaigns }
+  - label: Engagement
+    icon: activity
+    children:
+      - { label: Pages and screens, screen: pages }
+      - { label: Landing page, screen: landing }
+  - label: Monetization
+    icon: cart
+    children:
+      - { label: Monetization overview, screen: monetization }
+  - label: Explore
+    icon: explore
+    children:
+      - { label: Free-form exploration, screen: explore }
+  - label: User
+    icon: users
+    children:
+      - { label: Demographic details, screen: demographics }
+      - { label: Tech details, screen: tech }
+
+screens:
+  overview:
+    title: Reports snapshot
+    widgets:
+      - { component: KpiTile, metrics: [users, sessions, conversions, revenue], span: 12 }
+      - { component: TimeSeriesChart, metrics: [users], height: 240, span: 8 }
+      - { component: BreakdownChart, title: Sessions by Session default channel group, metric: sessions, dimension: channel, type: bar, top: 8, others: false, height: 240, span: 4 }
+      - { component: BreakdownChart, title: Users by Country, metric: users, dimension: country, type: bar, top: 7, others: false, height: 240, span: 4 }
+      - { component: DataTable, title: Views by Page title, dimensions: [page], metrics: [pageviews], pageSize: 7, totals: none, span: 4 }
+      - { component: DataTable, title: Views by Content group, dimensions: [page_group], metrics: [pageviews], pageSize: 7, totals: none, span: 4 }
+  acquisition:
+    title: Traffic acquisition
+    widgets:
+      - { component: TimeSeriesChart, title: Sessions by Session default channel group over time, metrics: [sessions], breakdown: channel, top: 5, legend: true, height: 280, span: 8 }
+      - { component: BreakdownChart, title: Sessions by Session default channel group, metric: sessions, dimension: channel, type: bar, top: 8, others: false, height: 280, span: 4 }
+      - component: DataTable
+        drill: [source, campaign]
+        secondary: [source, campaign, device, browser, os, country, city]
+        dimensions: [channel]
+        metrics: [users, sessions, pages_per_session, conversions, conversion_rate, revenue, leads]
+        totals: top
+        rank: true
+        search: true
+  landing:
+    title: Landing page
+    widgets:
+      - { component: TimeSeriesChart, title: Sessions by Landing page over time, metrics: [sessions], breakdown: landing_page, top: 5, legend: true, height: 240 }
+      - { component: DataTable, dimensions: [landing_page], metrics: [sessions, users, daily_users], totals: top, rank: true, search: true, secondary: [channel, source, campaign, device, browser, os, country, city] }
+  monetization:
+    title: Monetization overview
+    widgets:
+      - { component: KpiTile, metrics: [revenue, conversions, avg_order_value, leads, lead_revenue] }
+      - { component: TimeSeriesChart, title: Total revenue over time, metrics: [revenue], type: bar, height: 240, span: 8 }
+      - { component: BreakdownChart, title: Total revenue by Device category, metric: revenue, dimension: device, type: bar, others: false, height: 240, span: 4 }
+      - { component: DataTable, title: Purchases by Session source, dimensions: [source], metrics: [conversions, revenue, avg_order_value, leads], totals: top, rank: true, secondary: [channel, campaign, device, browser, os, country, city], drill: [campaign] }
+  pages:
+    title: Pages and screens
+    widgets:
+      - { component: TimeSeriesChart, title: Views by Page title over time, metrics: [pageviews], height: 240 }
+      - { component: DataTable, dimensions: [page], metrics: [pageviews, users, avg_time_on_page, entrances, exits], totals: top, rank: true, search: true, pageSize: 10 }
+  explore:
+    title: Free-form exploration
+    widgets:
+      - component: FreeformTable
+        rows: [device]
+        columns: channel
+        top: 4
+        metrics: [users]
+        bars: true
+        rail:
+          dimensions: [channel, source, campaign, device, browser, os, country, city, page, page_group, landing_page]
+          metrics: [users, daily_users, sessions, pageviews, conversions, revenue, leads, bounce_rate, avg_time_on_page, entrances, exits]
+  campaigns:
+    title: Session campaign
+    widgets:
+      - { component: TimeSeriesChart, metrics: [sessions], breakdown: campaign, top: 5, legend: true, height: 240 }
+      - { component: DataTable, dimensions: [campaign], metrics: [sessions, users, conversions, conversion_rate, revenue], totals: top, rank: true, search: true, secondary: [channel, source, device, browser, os, country, city], drill: [source] }
+  demographics:
+    title: Demographic details
+    widgets:
+      - { component: TimeSeriesChart, title: Users by Country over time, metrics: [users], breakdown: country, top: 5, legend: true, height: 240, span: 8 }
+      - { component: BreakdownChart, title: Users by Country, metric: users, dimension: country, type: bar, top: 6, height: 240, span: 4 }
+      - { component: DataTable, dimensions: [country], metrics: [users, sessions, revenue], totals: top, rank: true, search: true, span: 6 }
+      - { component: DataTable, dimensions: [city], metrics: [users, sessions, revenue], totals: top, rank: true, search: true, span: 6 }
+  tech:
+    title: Tech details
+    widgets:
+      - { component: TimeSeriesChart, title: Users by Device category over time, metrics: [users], breakdown: device, legend: true, height: 240, span: 8 }
+      - { component: BreakdownChart, title: Users by Device category, metric: users, dimension: device, type: donut, height: 240, span: 4 }
+      - { component: DataTable, dimensions: [browser], metrics: [users, sessions, revenue], totals: top, rank: true, span: 6, drill: [os] }
+      - { component: DataTable, dimensions: [os], metrics: [users, sessions, revenue], totals: top, rank: true, span: 6 }

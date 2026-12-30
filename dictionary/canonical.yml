@@ -1,0 +1,151 @@
+# Neutral metric and dimension ids → Eulerian dedimension identifiers.
+# Source: the Eulerian KPI and dimension lists supplied by the project owner (Oct 10 2026).
+# `eulerian: null` means TBD by Eulerian (open item, needed by M6).
+# Only src/data/translate.js may read the `eulerian` values; src/data/scope.js holds the rules.
+#
+# KPIs are named scope<scope><kpi>. Scopes:
+#   hit       counted on every matching hit
+#   visit     counted once per visit (scopevisitvisit is always 1 for a session); crossed with a
+#             page dimension, it is attributed to the first page of the visit
+#   dvisitor  counted once per daily unique visitor
+#   visitor   counted once per unique visitor and calendar month
+# KPIs: hit (page views), visit (visits), dvisitor (daily unique visitors), visitor (monthly
+# unique visitors), scart / scartvalid (carts / sales), scartvalidamount (turnover),
+# estimatevalid (leads), estimatevalidamount (lead turnover).
+#
+# Per metric, `eulerian` gives the KPI for each query mode (see scope.js): visit (visit-level
+# dimensions only), hit (a page-level dimension), entry (landing_page), page (the page report,
+# flat report kind rt#pagetree: page views, visits, bounces, time on page, entrances, exits).
+
+metrics:
+  sessions:
+    eulerian: { visit: scopehitvisit, hit: scopehitvisit, entry: scopevisitvisit }
+    definition: Visits. Crossed with pages, visits that saw the page (a visit counts once per page).
+  pageviews:
+    eulerian: { visit: scopehithit, hit: scopehithit }
+    definition: Page views.
+  users:
+    eulerian: { visit: scopehitvisitor, hit: scopehitvisitor, entry: scopevisitvisitor }
+    definition: Unique visitors, bound to the calendar month. Over several months, the sum of each month's distinct visitors.
+  daily_users:
+    eulerian: { visit: scopehitdvisitor, hit: scopehitdvisitor, entry: scopevisitdvisitor }
+    definition: Daily unique visitors. Over several days, the sum of each day's distinct visitors.
+  bounce_rate:
+    eulerian: { page: null }
+    definition: Single-page visits over entrances (site-wide, over visits).
+    note: Page report only (flat report kind rt#pagetree), by page or site-wide, filterable by device. Field name TBD.
+  avg_time_on_page:
+    eulerian: { page: null }
+    definition: Average time spent on the page, in seconds.
+    note: Page report only (rt#pagetree). Field name TBD.
+  pages_per_session:
+    eulerian: { visit: [scopehithit, scopehitvisit] }
+    definition: Page views per visit (ratio of the two KPIs).
+  conversions:
+    eulerian: { visit: scopehitscartvalid, hit: scopehitscartvalid }
+    definition: Sales (validated carts). Crossed with pages, the page where the sale happened.
+  revenue:
+    eulerian: { visit: scopehitscartvalidamount, hit: scopehitscartvalidamount }
+    definition: Turnover of validated carts, EUR in the demo.
+  conversion_rate:
+    eulerian: { visit: [scopehitscartvalid, scopehitvisit] }
+    definition: Sales per visit.
+  avg_order_value:
+    eulerian: { visit: [scopehitscartvalidamount, scopehitscartvalid], hit: [scopehitscartvalidamount, scopehitscartvalid] }
+    definition: Turnover per sale.
+  leads:
+    eulerian: { visit: scopehitestimatevalid, hit: scopehitestimatevalid }
+    definition: Leads (validated estimates).
+  lead_revenue:
+    eulerian: { visit: scopehitestimatevalidamount, hit: scopehitestimatevalidamount }
+    definition: Turnover of validated estimates.
+  entrances:
+    eulerian: { page: null }
+    definition: Visits starting on the page. Page report (rt#pagetree); also scopevisitvisit by pageinfo.
+  exits:
+    eulerian: { page: null }
+    definition: Visits ending on the page. Page report (rt#pagetree).
+
+dimensions:
+  date:
+    eulerian: null
+    definition: Day of the hit. Query date range syntax TBD.
+  channel:
+    eulerian: media_key
+    definition: Marketing channel (lever) of the visit, under the report's attribution rule.
+    note: rt#deincoming, default path. Levers map to neutral values in translate.js (NATURAL = Direct, SEARCHENGINE = SEO...); GLOBAL is the total.
+  source:
+    eulerian: publisher_name
+    definition: Publisher of the visit (google, newsletter, partner site).
+    note: rt#deincoming, one report per lever on its publisher path (mcMEDIAxx.mcPUBLISHER); rows carry the lever. media_key is never available next to publisher_name.
+  campaign:
+    eulerian: ope_name
+    definition: Campaign of the visit. Null when untracked.
+    note: rt#deincoming, below one lever only (...mcMEDIAxx.mcOPE), pages of 100 rows. Not used by live mode.
+  referrer:
+    eulerian: refererdomain_name
+    definition: Referring domain of the visit (referrer lever).
+    note: rt#deincoming path mcWEBSITE[?].mcDEINCOMING.mcMEDIARF.mcREFERERDOMAIN. Rows add up to the REFERER lever.
+  referrer_url:
+    eulerian: refererdomainuri_uri
+    definition: Full referring URL (domain and path).
+    note: rt#deincoming path ...mcMEDIARF.mcREFERERDOMAINURI, refererdomain_name + refererdomainuri_uri.
+  search_engine:
+    eulerian: searchengine_name
+    definition: External search engine of the visit (natural search lever).
+    note: rt#deincoming path ...mcMEDIASE.mcSEARCHENGINE. Rows add up to the SEARCHENGINE lever.
+  search_keyword:
+    eulerian: searchenginekeyword_name
+    definition: Keyword typed in the external search engine, when the engine passes it.
+    note: rt#deincoming path ...mcMEDIASE.mcSEARCHENGINEKEYWORD.
+  device:
+    eulerian: devicetype_s
+    definition: Device type at the start of the visit.
+  browser:
+    eulerian: devicebrowser_s
+    definition: Browser at the start of the visit.
+    note: The _s dimensions keep the value captured at session start; devicebrowser follows changes during the visit.
+  device_model:
+    eulerian: devicehardware_s
+    definition: Device model (hardware) at the start of the visit.
+  screen_size:
+    eulerian: devicescreeninches_s
+    definition: Screen size in inches at the start of the visit.
+  os:
+    eulerian: deviceplatform_s
+    definition: Operating system at the start of the visit.
+  language:
+    eulerian: lang_s
+    definition: Browser language at the start of the visit.
+  country:
+    eulerian: geoloc_s
+    definition: Country at the start of the visit.
+  region:
+    eulerian: geolocregion_s
+    definition: Region at the start of the visit.
+  city:
+    eulerian: geoloccity_s
+    definition: City at the start of the visit.
+  order_type:
+    eulerian: ordertype
+    definition: Type of the validated order (hit level, on the order hit).
+  payment:
+    eulerian: orderpayment
+    definition: Payment method of the validated order (hit level).
+  lead_type:
+    eulerian: estimatetype
+    definition: Type of the validated estimate (lead), hit level.
+  product:
+    eulerian: productlist
+    definition: Product of the order (hit level).
+    note: desource 10 (productlist) assumed; per-product revenue (item or whole order) to check once demo-fr has product data.
+  page:
+    eulerian: pageinfo
+    definition: Page name (hit level).
+  page_group:
+    eulerian: pagegroup
+    definition: Page group (hit level).
+    note: pagelabel1 to pagelabel5 and headingtree are further page levels, not used in v1.
+  landing_page:
+    eulerian: pageinfo
+    definition: First page of the visit. Same dimension as page, queried with visit-scope KPIs.

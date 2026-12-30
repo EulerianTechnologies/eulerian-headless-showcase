@@ -1,0 +1,153 @@
+import { normalizeQuery } from './query.js';
+import { planQuery, siteContext } from './translate.js';
+import { checkScope } from './scope.js';
+import { apiBase } from '../config/residency.js';
+import { authHeaders } from '../config/api.js';
+import { parseRetryAfter } from '../auth/checkCredentials.js';
+
+// Live source: answers neutral queries from the Eulerian API for one site. translate.js builds
+// the flat reports; this file sends them. Load limits (HANDOFF): at most 2 requests in parallel,
+// back off on 429 using Retry-After, no auto-refresh. One in-memory cache entry per report body,
+// so identical queries from several skins share one request; a new login builds a new source.
+
+const MAX_PARALLEL = 2;
+const MAX_RETRIES = 2;
+const TIMEOUT_MS = 60_000;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * @param {{ residency: string, customer: string, token: string, site: string }} account
+ * @param {{ fetchImpl?: typeof fetch }} [options]  tests pass a fake fetch
+ */
+export function createLiveSource({ residency, customer, token, site }, { fetchImpl = (...a) => fetch(...a) } = {}) {
+	const base = `${apiBase(residency, customer)}/ea/${encodeURIComponent(site)}`;
+
+	// --- HTTP: a small queue, so a screen of widgets never sends more than 2 requests at once.
+	let running = 0;
+	const queue = [];
+	const pump = () => {
+		while (running < MAX_PARALLEL && queue.length) {
+			const job = queue.shift();
+			running++;
+			job().finally(() => {
+				running--;
+				pump();
+			});
+		}
+	};
+	const schedule = (fn) =>
+		new Promise((resolve, reject) => {
+			queue.push(() => fn().then(resolve, reject));
+			pump();
+		});
+
+	async function call(path, init = {}) {
+		for (let attempt = 0; ; attempt++) {
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+			let res;
+			try {
+				res = await fetchImpl(base + path, {
+					...init,
+					headers: { ...authHeaders(token), ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
+					credentials: 'omit',
+					cache: 'no-store',
+					referrerPolicy: 'no-referrer',
+					signal: controller.signal,
+				});
+			} catch {
+				throw new Error('Could not reach the Eulerian API');
+			} finally {
+				clearTimeout(timer);
+			}
+			if (res.status === 429 && attempt < MAX_RETRIES) {
+				await wait(parseRetryAfter(res.headers.get('Retry-After')) * 1000);
+				continue;
+			}
+			if (!res.ok) throw new Error(`Eulerian API error (HTTP ${res.status})`);
+			const body = await res.json();
+			// Error messages come from the API; they never contain the token.
+			if (body.error) throw new Error(body.error_msg ? `Eulerian API: ${body.error_msg}` : 'Eulerian API error');
+			return body;
+		}
+	}
+
+	// --- Discovery: the site's declared dimensions and device types, once per source.
+	// db answers are { fields: [{ name }], rows: [[...]] }: rows as objects keyed by field name.
+	const rows = (b) => {
+		const col = Object.fromEntries(b.data.fields.map((f, i) => [f.name, i]));
+		return b.data.rows.map((r) => Object.fromEntries(Object.keys(col).map((k) => [k, r[col[k]]])));
+	};
+	let ctx = null;
+	const ready = Promise.all([
+		schedule(() => call('/db/dedimension/search.json?limit=500&dedimension-active=Y')),
+		schedule(() => call('/db/mdevicetype/getall.json')),
+	]).then(([dd, dt]) => {
+		const dedimensions = rows(dd).map((r) => ({ name: r.dedimension_name, desource: Number(r.desource_id) }));
+		const devices = rows(dt).map((r) => ({ id: Number(r.mdevicetype_id), name: r.mdevicetype_name }));
+		ctx = siteContext(dedimensions, devices);
+		return ctx;
+	});
+
+	// Attribution rules (Eulerian "views", real-time attribution models) for the header picker.
+	// Optional: a token without access to them, or any failure, just means no picker.
+	const attributionRules = schedule(() => call('/db/view/get_all_name.json'))
+		.then((b) =>
+			rows(b)
+				.map((r) => ({ id: Number(r.view_id), name: r.view_name, isDefault: r.view_dflt === 'Y', type: r.view_type }))
+				.sort((a, b) => a.id - b.id),
+		)
+		.catch(() => []);
+
+	// --- Reports, cached by body.
+	const cache = new Map();
+	const runReport = (body) => {
+		const key = JSON.stringify(body);
+		if (!cache.has(key)) {
+			const p = schedule(() => call('/report/batch/flat_aggregate.json', { method: 'POST', body: key })).then((b) => b.data.content);
+			p.catch(() => cache.delete(key)); // a failed report can be retried
+			cache.set(key, p);
+		}
+		return cache.get(key);
+	};
+
+	return {
+		id: 'live',
+		site,
+		ready,
+		/** Promise of [{ id, name, isDefault, type }], [] when the site has none or they cannot be read. */
+		attributionRules,
+
+		async query(neutralQuery) {
+			const q = normalizeQuery(neutralQuery);
+			const plan = planQuery(q, await ready);
+			const answers = await Promise.all(plan.bodies.map(runReport));
+			const { main, compare } = plan.assemble(answers);
+			const result = {
+				columns: [
+					...(q.granularity !== 'none' ? [{ id: 'date', kind: 'dimension' }] : []),
+					...q.dimensions.map((id) => ({ id, kind: 'dimension' })),
+					...q.metrics.map((id) => ({ id, kind: 'metric' })),
+				],
+				rows: main.rows,
+				totals: main.totals,
+				meta: { source: 'live', query: q, request: plan.bodies, scope: plan.mode, kind: plan.kind },
+			};
+			if (compare) result.compare = compare;
+			return result;
+		},
+
+		/** Synchronous check for the free-form rail; optimistic until discovery has answered. */
+		supports(neutralQuery) {
+			try {
+				const q = normalizeQuery(neutralQuery);
+				if (ctx) planQuery(q, ctx);
+				else checkScope(q);
+				return true;
+			} catch {
+				return false;
+			}
+		},
+	};
+}

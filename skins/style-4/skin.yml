@@ -1,0 +1,127 @@
+id: style-4
+label: "Style #4"
+order: 4
+
+shell:
+  nav: left
+  dateRange: header
+  brand: Analytics · Atelier Boréal
+
+labels:
+  sessions: Visits
+  users: Visitors
+  daily_users: Daily visitors
+  pageviews: Page views
+  bounce_rate: Bounce rate
+  avg_time_on_page: Time spent on page
+  pages_per_session: Page views per visit
+  conversions: Transactions
+  revenue: Turnover
+  conversion_rate: Conversion rate
+  avg_order_value: Average basket
+  leads: Leads
+  lead_revenue: Lead turnover
+  entrances: Entry pages
+  exits: Exit pages
+  channel: Source
+  source: Source - detail
+  campaign: Campaign
+  device: Device type
+  browser: Browser
+  os: OS
+  country: Geolocation country
+  city: Geolocation city
+  page: Page
+  landing_page: Entry page
+  page_group: Page chapter 1
+
+values:
+  channel:
+    SEO: Natural search engines
+    SEA: Paid search engines
+    Direct: Direct traffic
+    Social: Social media
+    Emailing: Email marketing
+    Affiliation: Affiliation
+    Display: Display
+    Referral: Referrer sites
+  device: { desktop: Desktop, mobile: Mobile phone, tablet: Tablet }
+  country: { FR: France, CA: Canada, BE: Belgium, CH: Switzerland, US: United States, DE: Germany, GB: United Kingdom }
+
+formats:
+  number: "1,234"
+  decimal: "1.23"
+  percent: "12.3%"
+  currency: "€1,234.56"
+  duration: hh:mm:ss
+  date: "MMM d, yyyy"
+  dateShort: "MMM d"
+
+ui:
+  secondary: "Add a property"
+  dimensions: Properties
+  metrics: Metrics
+  breakdown: Columns
+  period: Period
+  compare: Comparison
+
+nav:
+  - { label: Explorer, screen: overview, icon: compass }
+  - { label: Data Query, screen: dataquery, icon: table }
+  - { label: Content, screen: content, icon: page }
+  - { label: Sources, screen: sources, icon: signpost }
+  - { label: Geography, screen: geography, icon: globe }
+  - { label: Technology, screen: technology, icon: desktop }
+  - { label: Sales, screen: sales, icon: cart }
+
+screens:
+  overview:
+    title: Explorer · Traffic
+    widgets:
+      - { component: KpiTile, metrics: [sessions, users, pageviews, bounce_rate, pages_per_session, revenue] }
+      - { component: TimeSeriesChart, title: Visits and page views, metrics: [sessions, pageviews], legend: true, height: 280, span: 8 }
+      - { component: BreakdownChart, title: Visits by source, metric: sessions, dimension: channel, type: donut, height: 280, span: 4 }
+      - { component: DataTable, title: Sources, dimensions: [channel], metrics: [sessions, users, pages_per_session, conversions, revenue], totals: top, span: 7, secondary: [source, campaign, device, browser, os, country, city], drill: [source] }
+      - { component: BreakdownChart, title: Visits by device type, metric: sessions, dimension: device, type: bar, others: false, height: 240, span: 5 }
+  dataquery:
+    title: Data Query
+    widgets:
+      - component: FreeformTable
+        rows: [channel, source]
+        metrics: [sessions, users, conversions, revenue]
+        pageSize: 15
+        rail:
+          dimensions: [channel, source, campaign, device, browser, os, country, city, page, page_group, landing_page]
+          metrics: [sessions, users, daily_users, pageviews, pages_per_session, bounce_rate, avg_time_on_page, conversions, revenue, conversion_rate, avg_order_value, leads, lead_revenue, entrances, exits]
+  content:
+    title: Content · Pages
+    widgets:
+      - { component: TimeSeriesChart, title: Page views, metrics: [pageviews], type: bar, height: 240 }
+      - { component: DataTable, dimensions: [page], metrics: [pageviews, sessions, avg_time_on_page, entrances, exits], totals: top, search: true, rank: true, pageSize: 15 }
+      - { component: DataTable, title: Entry pages, dimensions: [page], metrics: [entrances, bounce_rate], sort: { by: entrances, dir: desc }, totals: top, rank: true, pageSize: 10, span: 7 }
+      - { component: BreakdownChart, title: Page views by chapter, metric: pageviews, dimension: page_group, type: donut, height: 280, span: 5 }
+  sources:
+    title: Explorer · Sources
+    widgets:
+      - { component: TimeSeriesChart, metrics: [sessions], breakdown: channel, top: 6, legend: true, height: 240 }
+      - { component: DataTable, title: Sources, dimensions: [source], metrics: [sessions, conversions, revenue], totals: top, search: true, span: 6, drill: [campaign] }
+      - { component: DataTable, title: Campaigns, dimensions: [campaign], metrics: [sessions, conversions, revenue], totals: top, span: 6 }
+  geography:
+    title: Explorer · Geography
+    widgets:
+      - { component: BreakdownChart, title: Visits by country, metric: sessions, dimension: country, type: bar, top: 8, height: 240, span: 6 }
+      - { component: DataTable, title: Countries, dimensions: [country], metrics: [sessions, users, revenue], totals: top, span: 6, drill: [city] }
+      - { component: DataTable, title: Cities, dimensions: [city], metrics: [sessions, users, revenue], totals: top, search: true, secondary: [channel, source, campaign, device, browser, os, country] }
+  technology:
+    title: Explorer · Technology
+    widgets:
+      - { component: BreakdownChart, title: Visits by device type, metric: sessions, dimension: device, type: donut, height: 240, span: 4 }
+      - { component: BreakdownChart, title: Visits by browser, metric: sessions, dimension: browser, type: donut, height: 240, span: 4 }
+      - { component: BreakdownChart, title: Visits by operating system, metric: sessions, dimension: os, type: donut, height: 240, span: 4 }
+      - { component: DataTable, dimensions: [device, browser], metrics: [sessions, users, pages_per_session], totals: top, pageSize: 10 }
+  sales:
+    title: Explorer · Sales
+    widgets:
+      - { component: KpiTile, metrics: [revenue, conversions, avg_order_value, conversion_rate], layout: tiles }
+      - { component: TimeSeriesChart, metrics: [revenue, conversions], height: 240 }
+      - { component: DataTable, title: Sales by source, dimensions: [channel, source], metrics: [conversions, revenue, avg_order_value], sort: { by: revenue, dir: desc }, totals: top, pageSize: 10 }

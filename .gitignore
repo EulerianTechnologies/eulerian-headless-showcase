@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+# Local-only notes, never committed (style → vendor mapping lives in CLAUDE.local.md).
+CLAUDE.local.md
+*.local.md
+.vitest/

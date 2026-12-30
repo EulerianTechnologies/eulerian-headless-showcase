@@ -1,0 +1,82 @@
+id: style-8
+label: "Style #8"
+order: 8
+
+shell:
+  nav: left
+  dateRange: screen
+  brand: Atelier Boréal
+
+labels:
+  users: Unique users
+  daily_users: Daily active users
+  sessions: Sessions
+  pageviews: Page views
+  avg_time_on_page: Average time on page
+  page_group: Page type
+  page: Page
+  landing_page: Initial page
+  conversions: Purchases
+  revenue: Revenue
+  conversion_rate: Purchase rate
+  avg_order_value: Average order value
+  leads: Leads
+  lead_revenue: Lead value
+  channel: UTM channel
+  device: Device
+  country: Country
+  browser: Browser
+  os: Operating System
+  campaign: UTM Campaign
+
+values:
+  country: { FR: France, CA: Canada, BE: Belgium, CH: Switzerland, US: United States, DE: Germany, GB: United Kingdom }
+
+formats:
+  number: "1,234"
+  decimal: "1.2"
+  percent: "12.3%"
+  currency: "€1,234.56"
+  duration: "m s"
+  date: "MMM d, yyyy"
+  dateShort: "MMM d"
+
+ui:
+  secondary: "Breakdown"
+  compare: Compare
+
+nav:
+  - { label: Board, screen: overview, icon: dashboard }
+  - { label: Page views, screen: views, icon: eye }
+  - { label: Revenue, screen: revenue, icon: cart }
+  - { label: Users, screen: users, icon: users }
+
+screens:
+  overview:
+    title: Growth board
+    widgets:
+      - { component: TimeSeriesChart, title: Unique users, metrics: [users], headline: true, type: area, height: 200, span: 4 }
+      - { component: TimeSeriesChart, title: Total page views, metrics: [pageviews], headline: true, type: area, height: 200, span: 4 }
+      - { component: TimeSeriesChart, title: Revenue, metrics: [revenue], headline: true, type: area, height: 200, span: 4 }
+      - { component: TimeSeriesChart, title: Page views by page type, metrics: [pageviews], breakdown: page_group, top: 5, legend: true, height: 280, span: 8 }
+      - { component: DataTable, title: Top page types, dimensions: [page_group], metrics: [pageviews], totals: none, pageSize: 8, span: 4 }
+      - { component: TimeSeriesChart, title: Purchases per week, metrics: [conversions], granularity: week, headline: true, type: bar, height: 200, span: 6 }
+      - { component: BreakdownChart, title: Unique users by device, metric: users, dimension: device, type: bar, others: false, height: 200, span: 6 }
+  views:
+    title: Page views
+    widgets:
+      - { component: TimeSeriesChart, title: Page views by page type, metrics: [pageviews], breakdown: page_group, top: 8, legend: true, height: 320 }
+      - { component: DataTable, dimensions: [page_group, page], metrics: [pageviews], totals: top, search: true, pageSize: 15 }
+  revenue:
+    title: Revenue
+    widgets:
+      - { component: TimeSeriesChart, title: Revenue, metrics: [revenue], type: area, headline: true, height: 240, span: 6 }
+      - { component: TimeSeriesChart, title: Purchases by UTM Medium, metrics: [conversions], breakdown: channel, top: 5, legend: true, headline: true, height: 240, span: 6 }
+      - { component: DataTable, title: Revenue by UTM Campaign, dimensions: [campaign], metrics: [conversions, revenue], sort: { by: revenue, dir: desc }, totals: none, secondary: [channel, source, device, browser, os, country, city], drill: [source] }
+  users:
+    title: Users
+    widgets:
+      - { component: TimeSeriesChart, title: Users by Country, metrics: [users], breakdown: country, top: 5, legend: true, headline: true, height: 240, span: 6 }
+      - { component: TimeSeriesChart, title: Users by Operating System, metrics: [users], breakdown: os, legend: true, headline: true, height: 240, span: 6 }
+      - { component: BreakdownChart, title: Users by Browser, metric: users, dimension: browser, type: bar, height: 240, span: 6 }
+      - { component: BreakdownChart, title: Users by Device, metric: users, dimension: device, type: donut, height: 240, span: 6 }

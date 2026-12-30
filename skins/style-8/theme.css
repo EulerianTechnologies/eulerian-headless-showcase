@@ -1,0 +1,61 @@
+/* Style #8: light board with soft purple accents, generous whitespace, cards with large
+   headline numbers over area charts. Recreated from scratch; no third-party CSS, fonts or icons. */
+[data-skin='style-8'] {
+	--skin-font: Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+	--skin-font-size: 14px;
+	--skin-bg: #f8f8fb;
+	--skin-fg: #1c1b29;
+	--skin-muted: #6f6c85;
+	--skin-border: #e8e6f0;
+	--skin-accent: #7856ff;
+	--skin-radius: 12px;
+	--skin-gap: 16px;
+	--skin-header-bg: #ffffff;
+	--skin-header-height: 56px;
+	--skin-nav-bg: #ffffff;
+	--skin-nav-fg: #3d3a52;
+	--skin-nav-width: 210px;
+	--skin-nav-active-bg: #f1edff;
+	--skin-nav-active-fg: #5a3ee0;
+	--skin-widget-title-size: 14px;
+	--skin-kpi-value-size: 28px;
+	--skin-table-totals-bg: #faf9fd;
+	--chart-1: #7856ff;
+	--chart-2: #ff7557;
+	--chart-3: #80e1d9;
+	--chart-4: #f8bc3b;
+	--chart-5: #b2596e;
+	--chart-6: #72bef4;
+	--chart-7: #ffb27a;
+	--chart-8: #0d7ea0;
+	--chart-grid: #efedf5;
+	--chart-axis: #6f6c85;
+	--chart-line-width: 2;
+	--chart-area-opacity: 0.18;
+}
+
+[data-skin='style-8'] .ehs-skin__brand {
+	font-weight: 700;
+}
+[data-skin='style-8'] .ehs-nav__item {
+	margin: 0.1rem 0.6rem;
+	border-radius: 8px;
+}
+[data-skin='style-8'] .ehs-skin__screentitle {
+	font-weight: 700;
+	font-size: 22px;
+}
+[data-skin='style-8'] .ehs-widget {
+	border: 1px solid #e8e6f0;
+}
+[data-skin='style-8'] .ehs-widget__title {
+	font-weight: 600;
+	color: #3d3a52;
+}
+[data-skin='style-8'] .ehs-headline__value {
+	font-weight: 700;
+}
+[data-skin='style-8'] .ehs-table th {
+	font-weight: 600;
+	color: #6f6c85;
+}

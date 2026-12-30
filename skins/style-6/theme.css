@@ -1,0 +1,70 @@
+/* Style #6: dark slate navigation, crisp white report area, bright blue accent, soft
+   green secondary. Recreated from scratch; no third-party CSS, fonts or icons. */
+[data-skin='style-6'] {
+	--skin-font: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+	--skin-font-size: 13px;
+	--skin-bg: #f2f4f7;
+	--skin-fg: #1f2733;
+	--skin-muted: #6b7685;
+	--skin-border: #dfe3e9;
+	--skin-accent: #1d6ce6;
+	--skin-radius: 4px;
+	--skin-gap: 16px;
+	--skin-header-bg: #ffffff;
+	--skin-header-height: 56px;
+	--skin-nav-bg: #232c3b;
+	--skin-nav-fg: #c3cad6;
+	--skin-nav-width: 210px;
+	--skin-nav-active-bg: #2f3a4d;
+	--skin-nav-active-fg: #ffffff;
+	--skin-widget-head-bg: #ffffff;
+	--skin-widget-title-size: 14px;
+	--skin-kpi-value-size: 24px;
+	--skin-table-head-bg: #f7f8fa;
+	--skin-table-totals-bg: #f7f8fa;
+	--skin-ff-metric: #24b47e;
+	--chart-1: #1d6ce6;
+	--chart-2: #24b47e;
+	--chart-3: #f5a623;
+	--chart-4: #8f5bd8;
+	--chart-5: #e5486b;
+	--chart-6: #23b5d3;
+	--chart-7: #a3adba;
+	--chart-8: #5c7cfa;
+	--chart-grid: #e8ebf0;
+	--chart-axis: #6b7685;
+	--chart-line-width: 2;
+}
+
+[data-skin='style-6'] .ehs-skin__brand {
+	font-weight: 700;
+}
+[data-skin='style-6'] .ehs-skin__nav {
+	border-right: 0;
+}
+[data-skin='style-6'] .ehs-nav__item.is-active {
+	box-shadow: inset 3px 0 0 #1d6ce6;
+}
+[data-skin='style-6'] .ehs-skin__screentitle {
+	font-size: 20px;
+	font-weight: 600;
+}
+[data-skin='style-6'] .ehs-widget__head {
+	border-bottom: 1px solid #eef0f4;
+}
+[data-skin='style-6'] .ehs-widget__title {
+	font-weight: 600;
+}
+[data-skin='style-6'] .ehs-kpi {
+	padding: 0.25rem 0.75rem;
+	border-right: 1px solid #eef0f4;
+}
+[data-skin='style-6'] .ehs-kpi__value {
+	font-weight: 600;
+}
+[data-skin='style-6'] .ehs-log__visit {
+	background: #ffffff;
+}
+[data-skin='style-6'] .ehs-log__channel {
+	color: #1d6ce6;
+}

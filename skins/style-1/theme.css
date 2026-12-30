@@ -1,0 +1,109 @@
+/* Style #1: dense white report canvas, grey left nav, blue area line, orange accents.
+   Recreated from scratch; no third-party CSS, fonts or icons. */
+[data-skin='style-1'] {
+	--skin-font: Roboto, Arial, Helvetica, sans-serif;
+	--skin-font-size: 13px;
+	--skin-bg: #ffffff;
+	--skin-fg: #222222;
+	--skin-muted: #757575;
+	--skin-border: #e0e0e0;
+	--skin-accent: #e8710a;
+	--skin-radius: 2px;
+	--skin-gap: 14px;
+	--skin-header-bg: #ffffff;
+	--skin-header-height: 48px;
+	--skin-nav-bg: #f1f1f1;
+	--skin-nav-fg: #333333;
+	--skin-nav-width: 230px;
+	--skin-nav-active-bg: #e4e4e4;
+	--skin-nav-active-fg: #e8710a;
+	--skin-nav-heading-fg: #333333;
+	--skin-kpi-value-size: 20px;
+	--skin-table-head-bg: #f7f7f7;
+	--skin-table-totals-bg: #ffffff;
+	--skin-table-font-size: 12px;
+	--chart-1: #058dc7;
+	--chart-2: #ed561b;
+	--chart-3: #50b432;
+	--chart-4: #edef00;
+	--chart-5: #24cbe5;
+	--chart-6: #64e572;
+	--chart-7: #ff9655;
+	--chart-8: #fff263;
+	--chart-grid: #eeeeee;
+	--chart-axis: #757575;
+	--chart-area-opacity: 0.12;
+	--chart-line-width: 3;
+	--chart-compare: #f5a23c;
+}
+
+[data-skin='style-1'] .ehs-skin__brand {
+	font-size: 14px;
+	font-weight: 400;
+	color: #555555;
+}
+[data-skin='style-1'] .ehs-nav__heading {
+	font-weight: 500;
+	padding-top: 0.6rem;
+}
+[data-skin='style-1'] .ehs-nav__item.is-active {
+	box-shadow: inset 4px 0 0 #e8710a;
+	font-weight: 500;
+}
+[data-skin='style-1'] .ehs-skin__screentitle {
+	font-size: 20px;
+	font-weight: 400;
+}
+[data-skin='style-1'] .ehs-skin__screenhead {
+	padding-bottom: 10px;
+	border-bottom: 1px solid #e0e0e0;
+}
+[data-skin='style-1'] .ehs-widget {
+	border-radius: 0;
+}
+[data-skin='style-1'] .ehs-widget__head {
+	padding: 0.5rem 0.6rem;
+	border-bottom: 1px solid #e0e0e0;
+	background: #fafafa;
+}
+[data-skin='style-1'] .ehs-widget__title {
+	font-size: 13px;
+	font-weight: 500;
+}
+/* KPI strip: label above number above sparkline, separated by thin rules */
+[data-skin='style-1'] .ehs-kpis--strip .ehs-kpi {
+	padding: 0.6rem 0.8rem;
+	border-left: 1px solid #e0e0e0;
+}
+[data-skin='style-1'] .ehs-kpi__label {
+	order: 0;
+	color: #222222;
+	font-size: 12px;
+}
+[data-skin='style-1'] .ehs-kpi__value {
+	order: 1;
+}
+[data-skin='style-1'] .ehs-kpi__spark {
+	order: 2;
+	height: 26px;
+}
+[data-skin='style-1'] .ehs-table th {
+	border-bottom: 1px solid #cccccc;
+	font-weight: 500;
+}
+[data-skin='style-1'] .ehs-table th,
+[data-skin='style-1'] .ehs-table td {
+	padding: 0.45rem 0.5rem;
+}
+[data-skin='style-1'] .ehs-table__totals td {
+	border-bottom: 2px solid #cccccc;
+	font-weight: 700;
+	font-size: 14px;
+}
+[data-skin='style-1'] .ehs-table tbody tr:nth-child(even) td {
+	background: #fafafa;
+}
+[data-skin='style-1'] .ehs-range select,
+[data-skin='style-1'] .ehs-range input[type='date'] {
+	border-radius: 2px;
+}

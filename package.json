@@ -1,0 +1,48 @@
+{
+  "name": "eulerian-headless-showcase",
+  "version": "1.0.0",
+  "description": "The same Eulerian data in eight analytics interface styles: an educational showcase of headless analytics.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check-dist": "node scripts/check-dist.js",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "new-skin": "node scripts/new-skin.js",
+    "check-skins": "vitest run tests/skins.test.js tests/skins-meta.test.js tests/new-skin.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "echarts": "^6.1.0",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^4.0.3",
+    "vue": "^3.5.43",
+    "vue-echarts": "^8.3.2",
+    "vue-router": "^5.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/test-utils": "^2.5.1",
+    "eslint": "^10.12.0",
+    "eslint-plugin-vue": "^10.11.1",
+    "globals": "^17.13.0",
+    "jsdom": "^30.1.2",
+    "msw": "^2.15.0",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EulerianTechnologies/eulerian-headless-showcase.git"
+  },
+  "homepage": "https://euleriantechnologies.github.io/eulerian-headless-showcase/"
+}

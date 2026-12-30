@@ -1,0 +1,109 @@
+id: style-6
+label: "Style #6"
+order: 6
+
+shell:
+  nav: left
+  dateRange: screen
+  brand: Analytics · Atelier Boréal
+
+labels:
+  sessions: Sessions
+  users: Visitors
+  pageviews: Page views
+  bounce_rate: Bounce rate
+  avg_time_on_page: Avg. time on page
+  pages_per_session: Avg. page views per session
+  conversions: Ecommerce conversions
+  revenue: Revenue
+  conversion_rate: Ecommerce conversion rate
+  avg_order_value: Avg. order value
+  leads: Leads
+  lead_revenue: Lead revenue
+  entrances: Entries
+  exits: Exits
+  channel: Channel
+  source: Source
+  campaign: Campaign name
+  device: Device type
+  browser: Browser name
+  os: Operating system
+  country: Location (country)
+  city: Location (city)
+  page: Page URL
+  landing_page: Entry page URL
+
+values:
+  channel:
+    SEO: Organic
+    SEA: Paid search
+    Direct: Direct
+    Social: Social
+    Emailing: Email
+    Affiliation: Affiliate
+    Display: Display ads
+    Referral: Referral
+  device: { desktop: Desktop, mobile: Smartphone, tablet: Tablet }
+  country: { FR: France, CA: Canada, BE: Belgium, CH: Switzerland, US: United States, DE: Germany, GB: United Kingdom }
+
+formats:
+  number: "1,234"
+  decimal: "1.23"
+  percent: "12.34%"
+  currency: "€1,234.56"
+  duration: "m s"
+  date: "MMM d, yyyy"
+  dateShort: "MMM d"
+
+ui:
+  dimensions: Dimensions
+  metrics: Metrics
+  breakdown: Columns
+  sessionsLabel: Synthetic sessions
+  returning: Returning visitor
+  newVisitor: New visitor
+
+nav:
+  - { label: Dashboard, screen: overview, icon: dashboard }
+  - { label: Session log, screen: sessions, icon: list }
+  - { label: Custom report, screen: report, icon: table }
+  - { label: Audience, screen: audience, icon: users }
+  - { label: Ecommerce, screen: ecommerce, icon: cart }
+
+screens:
+  overview:
+    title: Dashboard
+    widgets:
+      - { component: KpiTile, metrics: [sessions, users, pageviews, bounce_rate, pages_per_session, conversions], sparkline: true, sparklineArea: true }
+      - { component: TimeSeriesChart, title: Sessions and visitors, metrics: [sessions, users], legend: true, height: 280, span: 8 }
+      - { component: BreakdownChart, title: Sessions by device type, metric: sessions, dimension: device, type: donut, height: 280, span: 4 }
+      - { component: DataTable, title: Channels, dimensions: [channel], metrics: [sessions, users, conversions, revenue, leads], totals: bottom, span: 6, drill: [source] }
+      - { component: DataTable, title: Locations, dimensions: [country], metrics: [sessions, users], totals: bottom, span: 6 }
+  sessions:
+    title: Session log
+    widgets:
+      - { component: SessionLog, pageSize: 20, layout: cards, bare: true }
+  report:
+    title: Custom report · Channels by device
+    widgets:
+      - { component: TimeSeriesChart, metrics: [sessions], breakdown: device, legend: true, height: 240 }
+      - component: FreeformTable
+        rows: [channel]
+        columns: device
+        metrics: [sessions, conversions]
+        rail:
+          dimensions: [channel, source, campaign, device, browser, os, country, city, page, page_group, landing_page]
+          metrics: [sessions, users, daily_users, pageviews, pages_per_session, bounce_rate, avg_time_on_page, conversions, revenue, conversion_rate, avg_order_value, leads, lead_revenue, entrances, exits]
+  audience:
+    title: Audience
+    widgets:
+      - { component: BreakdownChart, metric: sessions, dimension: country, type: bar, top: 8, height: 240, span: 6 }
+      - { component: BreakdownChart, metric: sessions, dimension: browser, type: donut, height: 240, span: 6 }
+      - { component: FreeformTable, title: Location, rows: [country, city], metrics: [sessions, users], rail: { dimensions: [country, city, device, browser, os], metrics: [sessions, users, pageviews, conversions, revenue] } }
+  ecommerce:
+    title: Ecommerce
+    widgets:
+      - { component: KpiTile, metrics: [conversions, revenue, avg_order_value, conversion_rate] }
+      - { component: TimeSeriesChart, metrics: [revenue], height: 240 }
+      - { component: DataTable, title: Revenue by campaign, dimensions: [campaign], metrics: [sessions, conversions, revenue], sort: { by: revenue, dir: desc }, totals: top, span: 6, drill: [source] }
+      - { component: DataTable, title: Revenue by source, dimensions: [source], metrics: [sessions, conversions, revenue], sort: { by: revenue, dir: desc }, totals: top, span: 6, drill: [campaign] }
