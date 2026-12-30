@@ -185,7 +185,7 @@ Every screen asks for data through one neutral query and gets one result shape b
 - `liveSource.js` calls `translate.js`, sends the requests, then normalises the responses to the result shape. Built on Oct 10 2026 against the demo account; how each query maps to `rt#website`, `rt#pagetree` and `rt#dewebsite` reports is in `docs/eulerian-api.md`.
 - After login the live source reads the site's declared Dimension Explorer dimensions and device types. A widget asking for a dimension the site does not declare shows "Not available for this site" instead of numbers.
 - Live caching: one in-memory entry per query, keyed by a hash of query + grid + residency, cleared on logout. Identical queries from several skins share one entry.
-- Live load limits: at most 2 requests in parallel, back off on 429 using `Retry-After`, no auto-refresh, abort requests when the user navigates away.
+- Live load limits: at most 2 requests in parallel and 30 started per minute (sliding window, retries and discovery included; later calls wait their turn and the header says so with a countdown), back off on 429 using `Retry-After`, no auto-refresh, abort requests when the user navigates away. The limit is per tab: there is no backend to count across users.
 - `translate.js` is the only file that knows dedimension syntax. Its spec waits on a sample request and response from Eulerian.
 - `scope.js` holds the Eulerian scope rules shared by both sources: which metric exists for which dimensions, how it is counted, and whether rows add up.
 

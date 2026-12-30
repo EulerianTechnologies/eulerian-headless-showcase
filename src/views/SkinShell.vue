@@ -60,6 +60,14 @@
 		</div>
 
 
+		<!-- Live mode: calls over the per-minute limit wait their turn; say so while they do. -->
+		<div v-if="apiWaitShown" class="ehs-warn ehs-warn--wait" role="status" data-test="api-wait">
+			<p class="ehs-warn__text">
+				<strong>Waiting for the API rate limit ({{ MAX_PER_MINUTE }} calls per minute):</strong>
+				{{ apiWaitShown.waiting === 1 ? '1 call' : `${apiWaitShown.waiting} calls` }} queued, resuming in {{ apiWaitShown.seconds }} s.
+			</p>
+		</div>
+
 		<!-- Live mode: dimensions the site does not declare leave their reports empty. Neutral chrome,
 		     like the bar above; dismissed per site. -->
 		<div v-if="undeclaredShown.length" class="ehs-warn" role="status" data-test="dims-warning">
@@ -134,7 +142,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DateRangeCompare from '../components/DateRangeCompare.vue';
 import DashboardGrid from '../components/DashboardGrid.vue';
@@ -151,6 +159,7 @@ import { ensureTheme } from '../skins/theme.js';
 import { appTitle, footerDisclaimer, showcaseNotice } from '../config/copy.js';
 import { logout } from '../auth/logout.js';
 import { activateLiveSite } from '../data/activate.js';
+import { MAX_PER_MINUTE } from '../data/liveSource.js';
 import { DIMENSIONS } from '../data/catalog.js';
 
 // `skinOverride` renders a skin object that is not in skins/ (tests use it for a fixture skin).
@@ -213,6 +222,24 @@ const defaultRuleLabel = computed(() => {
 	return d ? `${d.name} (default)` : 'Site default';
 });
 const otherRules = computed(() => session.attributionRules.filter((r) => !r.isDefault));
+
+// Rate limit wait, with a countdown refreshed every second while calls wait.
+const nowTick = ref(Date.now());
+let ticker = null;
+watch(
+	() => session.apiWait,
+	(w) => {
+		if (w && !ticker) ticker = setInterval(() => (nowTick.value = Date.now()), 1000);
+		if (!w && ticker) ticker = (clearInterval(ticker), null);
+		nowTick.value = Date.now();
+	},
+	{ immediate: true },
+);
+onBeforeUnmount(() => ticker && clearInterval(ticker));
+const apiWaitShown = computed(() => {
+	const w = session.mode === 'live' ? session.apiWait : null;
+	return w && { waiting: w.waiting, seconds: Math.max(1, Math.ceil((w.resumeAt - nowTick.value) / 1000)) };
+});
 
 // Undeclared dimensions of the live site, until dismissed (a new site shows its own list).
 const dismissedFor = ref(null);

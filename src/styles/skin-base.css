@@ -1367,3 +1367,9 @@
 	line-height: 1.45;
 	white-space: pre;
 }
+/* Rate limit wait: informational, not a warning. */
+.ehs-warn--wait {
+	border-bottom-color: #9db7e8;
+	background: #eaf1fd;
+	color: #1d3a6e;
+}

@@ -15,7 +15,7 @@ const { activateLiveSite } = await import('../src/data/activate.js');
 
 describe('activateLiveSite', () => {
 	it('passes the normalised customer domain to the live source', () => {
-		activateLiveSite({ residency: 'eu', customer: ' Dem ', token: 't', site: 'demo-fr', setAttributionRules: () => {}, setUndeclared: () => {} });
+		activateLiveSite({ residency: 'eu', customer: ' Dem ', token: 't', site: 'demo-fr', setAttributionRules: () => {}, setUndeclared: () => {}, setApiWait: () => {} });
 		expect(created[0]).toMatchObject({ customer: 'dem', site: 'demo-fr' });
 	});
 });

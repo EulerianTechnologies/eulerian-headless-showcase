@@ -28,6 +28,7 @@ export const useSessionStore = defineStore('session', {
 		attribution: null,
 		attributionRules: [], // [{ id, name, isDefault, type }] of the current site
 		undeclared: [], // live only: neutral dimension ids the current site does not declare
+		apiWait: null, // live only: { waiting, resumeAt } while calls wait for the per-minute limit
 	}),
 	getters: {
 		verified: (s) => s.check.status === 'verified',
@@ -69,6 +70,7 @@ export const useSessionStore = defineStore('session', {
 			this.attribution = null;
 			this.attributionRules = [];
 			this.undeclared = [];
+			this.apiWait = null;
 		},
 
 		/** Rules discovered for `site`; ignored when the user has moved to another site since. */
@@ -79,6 +81,9 @@ export const useSessionStore = defineStore('session', {
 		},
 
 		/** Undeclared dimensions found for `site`; ignored when the user has moved to another site since. */
+		setApiWait(site, state) {
+			if (site === this.site) this.apiWait = state;
+		},
 		setUndeclared(site, dims) {
 			if (site === this.site) this.undeclared = dims;
 		},

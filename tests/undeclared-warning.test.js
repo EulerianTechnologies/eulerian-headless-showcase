@@ -35,4 +35,22 @@ describe('undeclared dimensions warning', () => {
 		expect(warning().exists()).toBe(false);
 		wrapper.unmount();
 	});
+
+	it('says when live calls wait for the per-minute limit', async () => {
+		const { wrapper } = await renderSkin(getSkin('style-1'), { screen: 'overview' });
+		const session = useSessionStore();
+		const note = () => wrapper.find('[data-test=api-wait]');
+		session.$patch({ mode: 'live', site: 'demo-fr' });
+		session.setApiWait('demo-fr', { waiting: 3, resumeAt: Date.now() + 12_000 });
+		await wrapper.vm.$nextTick();
+		expect(note().text()).toContain('30 calls per minute');
+		expect(note().text()).toMatch(/3 calls queued, resuming in 1[12] s/);
+		session.setApiWait('other-site', null); // another site's source: ignored
+		await wrapper.vm.$nextTick();
+		expect(note().exists()).toBe(true);
+		session.setApiWait('demo-fr', null);
+		await wrapper.vm.$nextTick();
+		expect(note().exists()).toBe(false);
+		wrapper.unmount();
+	});
 });

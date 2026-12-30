@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
-import { createLiveSource } from '../src/data/liveSource.js';
+import { createLiveSource, MAX_PER_MINUTE } from '../src/data/liveSource.js';
 
 // HTTP behaviour of the live source with a fake fetch: load limits, cache, retries, token use.
 const SEPT = { from: '2026-09-01', to: '2026-09-30' };
@@ -59,6 +59,29 @@ describe('live source', () => {
 		const reports = api.calls.filter((c) => c.url.endsWith('flat_aggregate.json'));
 		expect(reports).toHaveLength(4); // the second "sessions" query came from the cache
 		expect(results[0].meta).toMatchObject({ source: 'live', kind: 'deincoming' });
+	});
+
+	it('starts at most 30 calls a minute; later ones wait, and the wait is reported', async () => {
+		vi.useFakeTimers();
+		try {
+			const api = fakeApi();
+			const states = [];
+			const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl, onLimit: (s) => states.push(s) });
+			// 40 distinct one-report questions (one day each), all asked at once.
+			const days = Array.from({ length: 40 }, (_, i) => `2026-08-${String(i % 31 + 1).padStart(2, '0')}`);
+			const asked = days.map((d, i) => src.query({ metrics: i < 31 ? ['sessions'] : ['users'], period: { from: d, to: d } }));
+			await vi.advanceTimersByTimeAsync(59_000);
+			expect(api.calls.length).toBe(MAX_PER_MINUTE); // discovery calls count too
+			expect(states.at(-1).waiting).toBeGreaterThan(0);
+			expect(states.at(-1).resumeAt).toBeGreaterThan(Date.now());
+			await vi.advanceTimersByTimeAsync(61_000);
+			await Promise.all(asked);
+			expect(api.calls.length).toBeGreaterThan(MAX_PER_MINUTE);
+			expect(api.max()).toBeLessThanOrEqual(2);
+			expect(states.at(-1)).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('retries after a 429, honouring Retry-After', async () => {

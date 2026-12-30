@@ -7,10 +7,13 @@ import { parseRetryAfter } from '../auth/checkCredentials.js';
 
 // Live source: answers neutral queries from the Eulerian API for one site. translate.js builds
 // the flat reports; this file sends them. Load limits (HANDOFF): at most 2 requests in parallel,
-// back off on 429 using Retry-After, no auto-refresh. One in-memory cache entry per report body,
+// at most 30 started per minute (later ones wait their turn), back off on 429 using Retry-After,
+// no auto-refresh. One in-memory cache entry per report body,
 // so identical queries from several skins share one request; a new login builds a new source.
 
 const MAX_PARALLEL = 2;
+export const MAX_PER_MINUTE = 30; // calls started in any 60-second window, retries included
+const WINDOW_MS = 60_000;
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 60_000;
 
@@ -18,9 +21,10 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * @param {{ residency: string, customer: string, token: string, site: string }} account
- * @param {{ fetchImpl?: typeof fetch }} [options]  tests pass a fake fetch
+ * @param {{ fetchImpl?: typeof fetch, onLimit?: (state: { waiting: number, resumeAt: number } | null) => void }} [options]
+ *   tests pass a fake fetch; onLimit hears when calls wait for the per-minute limit (null: none)
  */
-export function createLiveSource({ residency, customer, token, site }, { fetchImpl = (...a) => fetch(...a) } = {}) {
+export function createLiveSource({ residency, customer, token, site }, { fetchImpl = (...a) => fetch(...a), onLimit = () => {} } = {}) {
 	const base = `${apiBase(residency, customer)}/ea/${encodeURIComponent(site)}`;
 
 	// --- HTTP: a small queue, so a screen of widgets never sends more than 2 requests at once.
@@ -40,10 +44,36 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 		new Promise((resolve, reject) => {
 			queue.push(() => fn().then(resolve, reject));
 			pump();
+			report();
 		});
+
+	// --- Rate limit: a sliding window of the last minute's call starts. A call over the limit
+	// waits until the oldest start leaves the window. Per source, so per tab and per site.
+	const starts = [];
+	let blocked = 0; // calls waiting for the window (at most MAX_PARALLEL)
+	const report = () => onLimit(blocked ? { waiting: blocked + queue.length, resumeAt: starts[0] + WINDOW_MS } : null);
+	async function slot() {
+		for (;;) {
+			const now = Date.now();
+			while (starts.length && starts[0] <= now - WINDOW_MS) starts.shift();
+			if (starts.length < MAX_PER_MINUTE) {
+				starts.push(now);
+				return;
+			}
+			blocked++;
+			report();
+			try {
+				await wait(starts[0] + WINDOW_MS - now);
+			} finally {
+				blocked--;
+				report();
+			}
+		}
+	}
 
 	async function call(path, init = {}) {
 		for (let attempt = 0; ; attempt++) {
+			await slot(); // before the timeout starts: waiting for the limit is not a slow answer
 			const controller = new AbortController();
 			const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 			let res;
