@@ -50,6 +50,7 @@ ui:
 nav:
   - { label: Board, screen: overview, icon: dashboard }
   - { label: Insights, screen: insights, icon: trend }
+  - { label: Funnels, screen: funnels, icon: filter }
   - { label: Page views, screen: views, icon: eye }
   - { label: Revenue, screen: revenue, icon: cart }
   - { label: Users, screen: users, icon: users }
@@ -76,6 +77,10 @@ screens:
       - { component: TimeSeriesChart, title: Revenue, metrics: [revenue], type: area, headline: true, height: 240, span: 6 }
       - { component: TimeSeriesChart, title: Purchases by UTM Medium, metrics: [conversions], breakdown: channel, top: 5, legend: true, headline: true, height: 240, span: 6 }
       - { component: DataTable, title: Revenue by UTM Campaign, dimensions: [campaign], metrics: [conversions, revenue], sort: { by: revenue, dir: desc }, totals: none, secondary: [channel, source, device, browser, os, country, city], drill: [source] }
+  funnels:
+    title: Funnels
+    widgets:
+      - { component: FunnelChart, title: Funnel, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   insights:
     title: Insights
     widgets:

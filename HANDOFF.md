@@ -43,6 +43,7 @@ In v1:
 - Demo data source and live data source behind one query function.
 - Session log on synthetic data, used by Style #5 and Style #6.
 - Segments on every skin: a builder (visit conditions on channel, source, campaign, device, browser, OS, country, city), one segment to filter every widget, two to four to compare them side by side (added Dec 30 2026, project owner).
+- Open funnels (widget `FunnelChart`): page group steps counted on their own, with an editable step list. Every style has a funnel screen, placed in its own menu (for example Conversions › Funnel visualization in Style #1, Explore › Funnel exploration in Style #2, Ecommerce › Funnels in Style #5).
 - Query builder (widget `QueryBuilder`): measures (formulas "a ÷ b" included), group by, chart and interval picked by the user, shareable as a link. Style #7 (Segmentation) and Style #8 (Insights) have a screen for it. Segments also take page conditions ("visited the checkout"), demo mode only for now.
 - Showcase features: go headless, all heads grid, anatomy page, about page.
 - Deployment to GitHub Pages.

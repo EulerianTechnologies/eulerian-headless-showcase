@@ -84,8 +84,13 @@ nav:
     icon: target
     children:
       - { label: Ecommerce › Overview, screen: ecommerce }
+      - { label: Funnel visualization, screen: funnel }
 
 screens:
+  funnel:
+    title: Funnel visualization
+    widgets:
+      - { component: FunnelChart, title: Shopping funnel, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   overview:
     title: Audience Overview
     widgets:

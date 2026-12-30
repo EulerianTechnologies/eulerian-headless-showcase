@@ -49,6 +49,7 @@ ui:
 nav:
   - { label: Home dashboard, screen: overview, icon: home }
   - { label: Segmentation, screen: segmentation, icon: chart-line }
+  - { label: Funnels, screen: funnels, icon: filter }
   - { label: Page views, screen: views, icon: eye }
   - { label: Revenue, screen: revenue, icon: cart }
   - { label: Users, screen: users, icon: users }
@@ -75,6 +76,10 @@ screens:
       - { component: TimeSeriesChart, title: Revenue, metrics: [revenue], headline: true, height: 240, span: 8 }
       - { component: KpiTile, metrics: [conversions, conversion_rate, avg_order_value, leads, lead_revenue], layout: list, span: 4 }
       - { component: DataTable, title: Revenue by acquisition channel, dimensions: [channel], metrics: [users, conversions, revenue, leads], totals: bottom, secondary: [source, campaign, device, browser, os, country, city], drill: [source, campaign] }
+  funnels:
+    title: Funnels
+    widgets:
+      - { component: FunnelChart, title: Visit funnel, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   segmentation:
     title: Segmentation
     widgets:

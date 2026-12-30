@@ -1373,3 +1373,169 @@
 	background: #eaf1fd;
 	color: #1d3a6e;
 }
+
+/* Funnel: one row per step, a horizontal bar per series (segment colours from --chart-N). */
+.ehs-funnel {
+	display: grid;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem 1rem;
+}
+.ehs-funnel__tools {
+	display: flex;
+	justify-content: flex-end;
+}
+.ehs-funnel__edit {
+	padding: 0.3rem 0.7rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	font: inherit;
+	font-size: 0.9em;
+	cursor: pointer;
+}
+.ehs-funnel__edit:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.ehs-funnel__editor {
+	display: grid;
+	gap: 0.6rem;
+	padding: 0.75rem;
+	border: 1px dashed var(--skin-border);
+	border-radius: var(--skin-radius);
+}
+.ehs-funnel__editsteps {
+	display: grid;
+	gap: 0.4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ehs-funnel__editstep {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+.ehs-funnel__editstep select,
+.ehs-funnel__final select {
+	min-width: 12rem;
+	padding: 0.25rem 0.4rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	font: inherit;
+}
+.ehs-funnel__icon {
+	width: 1.8rem;
+	height: 1.8rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	cursor: pointer;
+}
+.ehs-funnel__icon:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.ehs-funnel__editfoot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+}
+.ehs-funnel__final {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+.ehs-funnel__steps {
+	display: grid;
+	gap: 0.9rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ehs-funnel__head {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin-bottom: 0.3rem;
+}
+.ehs-funnel__num {
+	display: inline-grid;
+	place-items: center;
+	min-width: 1.4rem;
+	height: 1.4rem;
+	border-radius: 50%;
+	background: var(--skin-border);
+	color: var(--skin-fg);
+	font-size: 0.8em;
+	font-weight: 600;
+}
+.ehs-funnel__name {
+	font-weight: 600;
+}
+.ehs-funnel__unit {
+	color: var(--skin-muted);
+	font-size: 0.85em;
+}
+.ehs-funnel__line {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 6.5rem 10rem;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 1.6rem;
+}
+.ehs-funnel__line:has(.ehs-funnel__seg) {
+	grid-template-columns: 9rem minmax(0, 1fr) 6.5rem 10rem;
+}
+.ehs-funnel__line:has(.ehs-funnel__delta) {
+	grid-template-columns: minmax(0, 1fr) 6.5rem 10rem 9rem;
+}
+.ehs-funnel__seg {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	overflow: hidden;
+	font-size: 0.85em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ehs-funnel__track {
+	height: 1.25rem;
+	border-radius: var(--skin-radius);
+	background: color-mix(in srgb, var(--skin-border) 45%, transparent);
+	overflow: hidden;
+}
+.ehs-funnel__bar {
+	display: block;
+	height: 100%;
+	background: var(--chart-1, #3a5bd9);
+}
+.ehs-funnel__bar--2 {
+	background: var(--chart-2, #e07b39);
+}
+.ehs-funnel__bar--3 {
+	background: var(--chart-3, #2a9d8f);
+}
+.ehs-funnel__bar--4 {
+	background: var(--chart-4, #c44569);
+}
+.ehs-funnel__count {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	text-align: right;
+}
+.ehs-funnel__ratio,
+.ehs-funnel__delta {
+	color: var(--skin-muted);
+	font-size: 0.85em;
+}
+.ehs-funnel__note {
+	margin: 0;
+	color: var(--skin-muted);
+	font-size: 0.82em;
+}

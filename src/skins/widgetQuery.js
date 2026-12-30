@@ -50,6 +50,22 @@ export function widgetQuery(w, ctx) {
 				{ ...flat, dimensions: [w.columns] },
 			];
 		}
+		case 'FunnelChart': {
+			// Open funnel: each step counts the visits that viewed it (one query for every step), so
+			// visits are not followed from step to step. The optional last step is a metric (orders).
+			const metric = w.metric ?? 'sessions';
+			const qs = [
+				{
+					...base(w, ctx),
+					metrics: [metric],
+					dimensions: [w.dimension],
+					filters: [...(w.filters ?? []), { dim: w.dimension, op: 'in', value: [...w.steps] }],
+					sort: { by: metric, dir: 'desc' },
+				},
+			];
+			if (w.final) qs.push({ ...base(w, ctx), metrics: [w.final] });
+			return qs;
+		}
 		default:
 			return []; // SessionLog reads the synthetic session files, not the query function
 	}

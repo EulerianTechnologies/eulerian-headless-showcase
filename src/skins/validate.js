@@ -6,6 +6,7 @@ import { navLeaves } from './loader.js';
 import { CHARTS, initialChoice, builderWidget } from './queryBuilder.js';
 import { parseFormula } from '../data/formulas.js';
 import { ICONS } from '../components/icons.js';
+import { MAX_FUNNEL_STEPS } from './funnel.js';
 
 const CHART_HEIGHTS = [200, 240, 280, 320, 360];
 
@@ -83,6 +84,13 @@ export function validateSkin(skin) {
 			}
 			for (const m of w.rail?.metrics ?? []) if (!METRICS[m]) problems.push(`${where(s.id, i)}: rail has unknown metric ${m}`);
 			// Query builder: known options, and a first question the data layer can answer.
+			if (w.component === 'FunnelChart') {
+				if (!DIMENSIONS[w.dimension] || w.dimension === 'date') problems.push(`${where(s.id, i)}: FunnelChart needs a dimension`);
+				if (!Array.isArray(w.steps) || w.steps.length < 2 || w.steps.length > MAX_FUNNEL_STEPS || !w.steps.every((x) => typeof x === 'string' && x))
+					problems.push(`${where(s.id, i)}: FunnelChart needs 2 to ${MAX_FUNNEL_STEPS} steps (dimension values)`);
+				for (const m of [w.metric, w.final].filter(Boolean)) if (!METRICS[m]) problems.push(`${where(s.id, i)}: FunnelChart has unknown metric ${m}`);
+				for (const m of w.finals ?? []) if (!METRICS[m]) problems.push(`${where(s.id, i)}: FunnelChart has unknown final step ${m}`);
+			}
 			if (w.component === 'QueryBuilder') {
 				if (!w.metrics?.length) problems.push(`${where(s.id, i)}: QueryBuilder needs metrics`);
 				for (const m of w.metrics ?? []) if (!METRICS[m] && !parseFormula(m)) problems.push(`${where(s.id, i)}: QueryBuilder has unknown metric ${m}`);

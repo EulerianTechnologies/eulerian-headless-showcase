@@ -67,10 +67,15 @@ nav:
   - { label: Dashboard, screen: overview, icon: dashboard }
   - { label: Session log, screen: sessions, icon: list }
   - { label: Custom report, screen: report, icon: table }
+  - { label: Funnels, screen: funnels, icon: filter }
   - { label: Audience, screen: audience, icon: users }
   - { label: Ecommerce, screen: ecommerce, icon: cart }
 
 screens:
+  funnels:
+    title: Funnels
+    widgets:
+      - { component: FunnelChart, title: Funnel, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   overview:
     title: Dashboard
     widgets:

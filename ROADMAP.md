@@ -4,7 +4,7 @@ v1 scope is defined in [HANDOFF.md](HANDOFF.md). The items below are deferred to
 
 ## Deferred
 
-- **Funnels.**
+- **Closed funnels** (the same visit followed through the steps). Open funnels are in (widget `FunnelChart`); a closed one needs visit-level paths in the Eulerian reports.
 - **Retention and cohorts.**
 - **Page conditions in live mode** ("visits that saw the checkout"): needs a visit-level segment in the Eulerian flat reports. Demo mode has them.
 - **Live session data from Eulerian**, replacing the synthetic session log. The Eulerian Data Warehouse holds the log-level data; spec in [docs/session-log-handoff.md](docs/session-log-handoff.md).

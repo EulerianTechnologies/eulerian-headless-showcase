@@ -73,8 +73,13 @@ nav:
   - { label: Geography, screen: geography, icon: globe }
   - { label: Technology, screen: technology, icon: desktop }
   - { label: Sales, screen: sales, icon: cart }
+  - { label: Funnels, screen: funnels, icon: filter }
 
 screens:
+  funnels:
+    title: Funnels
+    widgets:
+      - { component: FunnelChart, title: Purchase funnel, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   overview:
     title: Explorer · Traffic
     widgets:

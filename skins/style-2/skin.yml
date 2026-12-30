@@ -85,6 +85,7 @@ nav:
     icon: explore
     children:
       - { label: Free-form exploration, screen: explore }
+      - { label: Funnel exploration, screen: funnel }
   - label: User
     icon: users
     children:
@@ -131,6 +132,10 @@ screens:
     widgets:
       - { component: TimeSeriesChart, title: Views by Page title over time, metrics: [pageviews], height: 240 }
       - { component: DataTable, dimensions: [page], metrics: [pageviews, users, avg_time_on_page, entrances, exits], totals: top, rank: true, search: true, pageSize: 10 }
+  funnel:
+    title: Funnel exploration
+    widgets:
+      - { component: FunnelChart, title: Steps, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   explore:
     title: Free-form exploration
     widgets:

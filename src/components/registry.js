@@ -10,4 +10,5 @@ export const WIDGETS = {
 	FreeformTable: defineAsyncComponent(() => import('./widgets/FreeformTable.vue')),
 	SessionLog: defineAsyncComponent(() => import('./widgets/SessionLog.vue')),
 	QueryBuilder: defineAsyncComponent(() => import('./widgets/QueryBuilder.vue')),
+	FunnelChart: defineAsyncComponent(() => import('./widgets/FunnelChart.vue')),
 };

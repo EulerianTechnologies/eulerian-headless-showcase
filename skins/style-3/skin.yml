@@ -68,11 +68,16 @@ nav:
   - { label: Freeform, screen: overview }
   - { label: Marketing Channels, screen: channels }
   - { label: Pages, screen: pages }
+  - { label: Funnel, screen: funnel }
   - { label: Technology, screen: technology }
   - { label: Geography, screen: geography }
   - { label: Campaigns, screen: campaigns }
 
 screens:
+  funnel:
+    title: Funnel
+    widgets:
+      - { component: FunnelChart, title: Funnel, dimension: page_group, steps: [product, cart, checkout], final: conversions, finals: [conversions, leads], editable: true }
   overview:
     title: Freeform panel
     widgets:
