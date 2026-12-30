@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
 import { createLiveSource, MAX_PER_MINUTE } from '../src/data/liveSource.js';
+import { setSource } from '../src/data/source.js';
+// The per-minute window is emptied before each test by tests/setup.js.
 
 // HTTP behaviour of the live source with a fake fetch: load limits, cache, retries, token use.
 const SEPT = { from: '2026-09-01', to: '2026-09-30' };
@@ -79,6 +81,48 @@ describe('live source', () => {
 			expect(api.calls.length).toBeGreaterThan(MAX_PER_MINUTE);
 			expect(api.max()).toBeLessThanOrEqual(2);
 			expect(states.at(-1)).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('stops for good once replaced (logout, site switch): nothing queued is sent', async () => {
+		vi.useFakeTimers();
+		try {
+			const api = fakeApi();
+			const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });
+			setSource(src);
+			const days = Array.from({ length: 40 }, (_, i) => `2026-08-${String((i % 31) + 1).padStart(2, '0')}`);
+			const asked = days.map((d, i) => src.query({ metrics: i < 31 ? ['sessions'] : ['users'], period: { from: d, to: d } }).catch((e) => e));
+			await vi.advanceTimersByTimeAsync(2_000);
+			const before = api.calls.length;
+			expect(before).toBeGreaterThan(0);
+			setSource(null); // logout
+			await vi.advanceTimersByTimeAsync(180_000);
+			const outcomes = await Promise.all(asked);
+			expect(api.calls.length).toBeLessThanOrEqual(before + 2); // at most the calls already on the wire
+			expect(outcomes.filter((o) => o instanceof Error).length).toBeGreaterThan(0);
+			await expect(src.query({ metrics: ['sessions'], period: SEPT })).rejects.toThrow(/closed/);
+		} finally {
+			setSource(null);
+			vi.useRealTimers();
+		}
+	});
+
+	it('shares the per-minute window across sources (a site switch does not reset it)', async () => {
+		vi.useFakeTimers();
+		try {
+			const api = fakeApi();
+			const a = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });
+			const firstBatch = Array.from({ length: 27 }, (_, i) => a.query({ metrics: ['sessions'], period: { from: `2026-07-${String(i + 1).padStart(2, '0')}`, to: `2026-07-${String(i + 1).padStart(2, '0')}` } }));
+			await vi.advanceTimersByTimeAsync(5_000);
+			await Promise.all(firstBatch);
+			const b = createLiveSource({ ...ACCOUNT, site: 'other' }, { fetchImpl: api.fetchImpl });
+			b.query({ metrics: ['sessions'], period: SEPT }).catch(() => {});
+			await vi.advanceTimersByTimeAsync(5_000);
+			expect(api.calls.length).toBe(MAX_PER_MINUTE);
+			a.dispose();
+			b.dispose();
 		} finally {
 			vi.useRealTimers();
 		}

@@ -64,7 +64,7 @@
 		<div v-if="apiWaitShown" class="ehs-warn ehs-warn--wait" role="status" data-test="api-wait">
 			<p class="ehs-warn__text">
 				<strong>Waiting for the API rate limit ({{ MAX_PER_MINUTE }} calls per minute):</strong>
-				{{ apiWaitShown.waiting === 1 ? '1 call' : `${apiWaitShown.waiting} calls` }} queued, resuming in {{ apiWaitShown.seconds }} s.
+				{{ apiWaitShown.waiting === 1 ? '1 call' : `${apiWaitShown.waiting} calls` }} queued<!-- The countdown is for the eye: a screen reader would hear it every second. --><span aria-hidden="true">, resuming in {{ apiWaitShown.seconds }} s</span>.
 			</p>
 		</div>
 

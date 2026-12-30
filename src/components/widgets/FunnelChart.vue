@@ -18,22 +18,23 @@
 			</div>
 
 			<!-- Step editor: values of the dimension (top values of the period), order, final metric. -->
-			<div v-if="editing" class="ehs-funnel__editor" data-test="funnel-editor">
+			<div v-if="editing" ref="editor" class="ehs-funnel__editor" data-test="funnel-editor">
+				<p class="ehs-sr" aria-live="polite">{{ announce }}</p>
 				<ol class="ehs-funnel__editsteps">
 					<li v-for="(v, i) in choice.steps" :key="i" class="ehs-funnel__editstep">
 						<span class="ehs-funnel__num">{{ i + 1 }}</span>
 						<select :value="v" :data-test="`funnel-step-${i}`" :aria-label="`${s.ui.funnelStep} ${i + 1}`" @change="setStep(i, $event.target.value)">
 							<option v-for="o in optionsFor(v)" :key="o" :value="o">{{ s.value(widget.dimension, o) }}</option>
 						</select>
-						<button type="button" class="ehs-funnel__icon" :aria-label="`${s.ui.funnelUp}: ${i + 1}`" :disabled="i === 0" @click="move(i, -1)">↑</button>
-						<button type="button" class="ehs-funnel__icon" :aria-label="`${s.ui.funnelDown}: ${i + 1}`" :disabled="i === choice.steps.length - 1" @click="move(i, 1)">↓</button>
+						<button type="button" class="ehs-funnel__icon" :data-test="`funnel-up-${i}`" :aria-label="`${s.ui.funnelUp}: ${i + 1}`" :disabled="i === 0" @click="move(i, -1)">↑</button>
+						<button type="button" class="ehs-funnel__icon" :data-test="`funnel-down-${i}`" :aria-label="`${s.ui.funnelDown}: ${i + 1}`" :disabled="i === choice.steps.length - 1" @click="move(i, 1)">↓</button>
 						<button
 							type="button"
 							class="ehs-funnel__icon"
 							:data-test="`funnel-remove-${i}`"
 							:aria-label="`${s.ui.funnelRemove}: ${i + 1}`"
 							:disabled="choice.steps.length <= MIN_FUNNEL_STEPS"
-							@click="choice.steps.splice(i, 1)"
+							@click="removeStep(i)"
 						>
 							×
 						</button>
@@ -83,7 +84,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import WidgetFrame from '../WidgetFrame.vue';
 import { useSkin } from '../../skins/context.js';
 import { useWidgetData } from '../../composables/useWidgetData.js';
@@ -153,9 +154,29 @@ const spare = computed(() => values.value.find((v) => !choice.steps.includes(v))
 function setStep(i, v) {
 	choice.steps.splice(i, 1, v);
 }
+// Keyboard users keep their place: after a move the focus follows the step (on the same arrow,
+// or the other one at either end) and the new position is announced; after a removal it goes to
+// the step now in that place.
+const editor = ref(null);
+const announce = ref('');
+const focusTest = (...tests) =>
+	nextTick(() => {
+		for (const t of tests) {
+			const el = editor.value?.querySelector(`[data-test="${t}"]`);
+			if (el && !el.disabled) return el.focus();
+		}
+	});
 function move(i, d) {
 	const [x] = choice.steps.splice(i, 1);
 	choice.steps.splice(i + d, 0, x);
+	const to = i + d;
+	announce.value = `${s.value.value(props.widget.dimension, x)}: ${s.value.ui.funnelStep} ${to + 1}`;
+	focusTest(d < 0 ? `funnel-up-${to}` : `funnel-down-${to}`, d < 0 ? `funnel-down-${to}` : `funnel-up-${to}`);
+}
+function removeStep(i) {
+	choice.steps.splice(i, 1);
+	const at = Math.min(i, choice.steps.length - 1);
+	focusTest(`funnel-step-${at}`);
 }
 
 // Export: the steps as shown (the raw query rows would lose the order and the ratios).

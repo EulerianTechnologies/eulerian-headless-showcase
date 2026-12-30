@@ -15,7 +15,7 @@
 				<option v-for="m in metrics" :key="m" :value="m" :disabled="m === formula.num || !can(formulaId(formula.num, m, formula.percent))">{{ s.label(m) }}</option>
 			</select>
 			<label class="ehs-measure__pct">
-				<input type="checkbox" :data-test="`${test}-pct`" :checked="formula.percent" @change="emitFormula({ percent: $event.target.checked })" />
+				<input type="checkbox" :aria-label="s.ui.qbPercent" :data-test="`${test}-pct`" :checked="formula.percent" @change="emitFormula({ percent: $event.target.checked })" />
 				%
 			</label>
 		</span>

@@ -102,6 +102,22 @@
 	opacity: 1;
 	visibility: visible;
 }
+/* Phones: the popover spans the bar instead of hanging off the icon, which pushed it past the
+   right edge (and, even hidden, widened every page). */
+@media (max-width: 600px) {
+	.ehs-bar {
+		position: relative;
+	}
+	.ehs-info {
+		position: static;
+	}
+	.ehs-info__pop {
+		left: 0.5rem;
+		right: 0.5rem;
+		width: auto;
+		max-width: 420px;
+	}
+}
 
 /* ---------- Skin tokens (defaults: a plain neutral look) ---------- */
 .ehs-skin {
@@ -130,7 +146,7 @@
 	--skin-widget-title-size: 15px;
 	--skin-kpi-value-size: 26px;
 	--skin-kpi-label-fg: var(--skin-muted);
-	--skin-good: #1e8e3e;
+	--skin-good: #188038; /* 5:1 on white: small delta text stays readable (WCAG AA) */
 	--skin-bad: #d93025;
 	--skin-table-head-bg: transparent;
 	--skin-table-row-border: var(--skin-border);
@@ -316,6 +332,12 @@
 		width: auto;
 		border-right: 0;
 		border-bottom: 1px solid var(--skin-border);
+	}
+	/* A side menu stacked above the content: capped and scrollable, so the data stays near the
+	   top. (Top menus wrap on their own.) */
+	.ehs-skin--nav-left .ehs-skin__nav {
+		max-height: 40vh;
+		overflow-y: auto;
 	}
 }
 
@@ -619,7 +641,21 @@
 }
 @media (max-width: 900px) {
 	.ehs-ff--rail {
-		grid-template-columns: 1fr;
+		/* minmax(0, …): a plain 1fr grows to the table's width, so the table never scrolls and
+		   the widget clips its columns. */
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* The rail above the table: chips that wrap, not a long column. (Two classes: the rail's own
+	   rules come later in this file.) */
+	.ehs-ff--rail .ehs-ff__rail {
+		flex-direction: row;
+		flex-wrap: wrap;
+		margin: 0;
+		padding-right: 0;
+		border-right: 0;
+	}
+	.ehs-ff--rail .ehs-ff__railhead {
+		flex-basis: 100%;
 	}
 }
 .ehs-ff__rail {
@@ -724,9 +760,11 @@
 	display: inline-block;
 	margin: 0 0 0.75rem;
 	padding: 0.15rem 0.55rem;
+	border: 1px solid var(--skin-border);
 	border-radius: 999px;
-	background: var(--skin-nav-active-bg);
-	color: var(--skin-muted);
+	/* Its own colours (the nav's active background is dark in some skins). */
+	background: var(--skin-surface);
+	color: var(--skin-fg);
 	font-size: 0.85em;
 }
 .ehs-log__notice.is-live {
@@ -1271,7 +1309,6 @@
 	background: transparent;
 	color: var(--skin-muted);
 	cursor: pointer;
-	opacity: 0.7;
 }
 .ehs-widget:hover .ehs-export__toggle,
 .ehs-export__toggle:focus-visible,
@@ -1538,4 +1575,34 @@
 	margin: 0;
 	color: var(--skin-muted);
 	font-size: 0.82em;
+}
+
+/* Phones: a funnel line is name and figures on one row, the bar on the next. */
+@media (max-width: 600px) {
+	.ehs-funnel__line,
+	.ehs-funnel__line:has(.ehs-funnel__seg),
+	.ehs-funnel__line:has(.ehs-funnel__delta) {
+		grid-template-columns: auto auto minmax(0, 1fr);
+		row-gap: 0.2rem;
+	}
+	.ehs-funnel__track,
+	.ehs-funnel__seg {
+		grid-column: 1 / -1;
+	}
+	.ehs-funnel__count {
+		text-align: left;
+	}
+}
+
+/* Small controls: at least 24px high to tap (WCAG 2.5.8). */
+.ehs-table__sort,
+.ehs-table__drill,
+.ehs-segpanel__link {
+	min-height: 24px;
+}
+.ehs-info__btn {
+	min-width: 24px;
+	min-height: 24px;
+	align-items: center;
+	justify-content: center;
 }

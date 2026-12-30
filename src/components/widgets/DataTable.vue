@@ -35,7 +35,7 @@
 								<span class="ehs-table__total">{{ s.metric(c.id, result.totals[c.id]) }}</span>
 								<span v-if="widget.percentOfTotal && additive(c.id)" class="ehs-table__oftotal">{{ s.ui.ofTotal }}: {{ s.fmt.percent(1) }}</span>
 								<span v-if="previous" class="ehs-table__cmp" data-test="cmp-total">
-									<span class="ehs-table__prev">{{ s.metric(c.id, previous.totals[c.id]) }}</span>
+									<span class="ehs-sr">{{ s.ui.vsPrevious }}: </span><span class="ehs-table__prev">{{ s.metric(c.id, previous.totals[c.id]) }}</span>
 									<span class="ehs-table__delta" :class="deltaClass(c.id, totalChange(c.id))">{{ deltaText(totalChange(c.id), s.fmt) }}</span>
 								</span>
 							</template>
@@ -65,7 +65,7 @@
 									({{ s.fmt.percent(r[c.id] / result.totals[c.id]) }})
 								</span>
 								<span v-if="previous" class="ehs-table__cmp" data-test="cmp">
-									<span class="ehs-table__prev">{{ s.metric(c.id, prevOf(r, c.id)) }}</span>
+									<span class="ehs-sr">{{ s.ui.vsPrevious }}: </span><span class="ehs-table__prev">{{ s.metric(c.id, prevOf(r, c.id)) }}</span>
 									<span class="ehs-table__delta" :class="deltaClass(c.id, rowChange(r, c.id))">{{ deltaText(rowChange(r, c.id), s.fmt) }}</span>
 								</span>
 							</template>
@@ -84,7 +84,7 @@
 							<template v-else>
 								{{ s.metric(c.id, result.totals[c.id]) }}
 								<span v-if="previous" class="ehs-table__cmp" data-test="cmp-total">
-									<span class="ehs-table__prev">{{ s.metric(c.id, previous.totals[c.id]) }}</span>
+									<span class="ehs-sr">{{ s.ui.vsPrevious }}: </span><span class="ehs-table__prev">{{ s.metric(c.id, previous.totals[c.id]) }}</span>
 									<span class="ehs-table__delta" :class="deltaClass(c.id, totalChange(c.id))">{{ deltaText(totalChange(c.id), s.fmt) }}</span>
 								</span>
 							</template>
@@ -93,7 +93,7 @@
 				</tfoot>
 			</table>
 			<div v-if="filtered.length > pageSize" class="ehs-table__pager">
-				<span>{{ offset + 1 }}–{{ Math.min(offset + pageSize, filtered.length) }} / {{ filtered.length }}</span>
+				<span aria-live="polite">{{ offset + 1 }}–{{ Math.min(offset + pageSize, filtered.length) }} / {{ filtered.length }}</span>
 				<button type="button" class="ehs-table__page" :disabled="page === 0" aria-label="Previous page" @click="page--">‹</button>
 				<button type="button" class="ehs-table__page" :disabled="offset + pageSize >= filtered.length" aria-label="Next page" @click="page++">›</button>
 			</div>

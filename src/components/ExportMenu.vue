@@ -7,31 +7,34 @@
 			data-test="export-toggle"
 			:aria-label="`${ui.exportMenu}${title ? `: ${title}` : ''}`"
 			:title="ui.exportMenu"
-			aria-haspopup="menu"
 			:aria-expanded="open"
+			:aria-controls="menuId"
 			:disabled="!ready"
 			@click="toggleMenu"
 		>
 			<Menu :size="16" aria-hidden="true" />
 		</button>
 		<!-- Fixed position: the widget frame clips what overflows it. -->
-		<div v-if="open" class="ehs-export__backdrop" @click="open = false"></div>
-		<div v-if="open" class="ehs-export__menu" role="menu" data-test="export-menu" :style="menuPos">
-			<button type="button" role="menuitem" data-test="export-csv" @click="csv">{{ ui.exportCsv }}</button>
-			<button type="button" role="menuitem" data-test="export-xlsx" @click="xlsx">{{ ui.exportXlsx }}</button>
-			<button v-if="hasQueries" type="button" role="menuitem" data-test="export-api" @click="showApi">{{ ui.exportApi }}</button>
+		<!-- A disclosure (button + list of buttons): focus moves in on open, arrows move between the
+		     items, Escape or leaving with Tab closes it. -->
+		<div v-if="open" class="ehs-export__backdrop" @click="close"></div>
+		<div v-if="open" :id="menuId" ref="menu" class="ehs-export__menu" data-test="export-menu" :style="menuPos" @keydown="menuKeys" @focusout="leaveMenu">
+			<button type="button" data-test="export-csv" @click="csv">{{ ui.exportCsv }}</button>
+			<button type="button" data-test="export-xlsx" @click="xlsx">{{ ui.exportXlsx }}</button>
+			<button v-if="hasQueries" type="button" data-test="export-api" @click="showApi">{{ ui.exportApi }}</button>
 		</div>
 
 		<!-- The Eulerian calls behind the widget, as curl commands to copy or save. -->
-		<div v-if="api" class="ehs-export__backdrop is-dim" @click="api = null"></div>
-		<div v-if="api" class="ehs-export__api" role="dialog" aria-modal="true" :aria-label="ui.exportApi" data-test="export-api-panel">
+		<div v-if="api" class="ehs-export__backdrop is-dim" @click="close"></div>
+		<div v-if="api" ref="panel" class="ehs-export__api" role="dialog" aria-modal="true" :aria-label="ui.exportApi" data-test="export-api-panel" @keydown.tab="trapTab">
 			<div class="ehs-export__apihead">
 				<strong>{{ ui.exportApi }}</strong>
 				<span class="ehs-export__actions">
 					<button type="button" data-test="export-api-copy" @click="copyApi">{{ copied ? ui.qbLinkCopied : ui.exportCopy }}</button>
 					<button type="button" data-test="export-api-download" @click="downloadApi">{{ ui.exportDownload }}</button>
-					<button type="button" :aria-label="ui.exportClose" @click="api = null">×</button>
+					<button type="button" data-test="export-api-close" :aria-label="ui.exportClose" @click="close">×</button>
 				</span>
+				<span class="ehs-sr" aria-live="polite">{{ copied ? ui.qbLinkCopied : '' }}</span>
 			</div>
 			<pre class="ehs-export__json" data-test="export-api-curl" tabindex="0">{{ api }}</pre>
 		</div>
@@ -39,7 +42,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { Menu } from 'lucide-vue-next';
 import { useSkin } from '../skins/context.js';
 import { useExports } from '../export/registry.js';
@@ -70,21 +73,56 @@ const open = ref(false);
 const api = ref(null);
 const copied = ref(false);
 const toggle = ref(null);
+const menu = ref(null);
+const panel = ref(null);
 const menuPos = ref({});
+const menuId = `ehs-export-${Math.random().toString(36).slice(2, 9)}`;
 
-function toggleMenu() {
-	if (!open.value && toggle.value) {
+const items = () => [...(menu.value?.querySelectorAll('button') ?? [])];
+async function toggleMenu() {
+	if (open.value) return close();
+	if (toggle.value) {
 		// Under the button, right-aligned with it (set through the CSSOM, which the CSP allows).
 		const r = toggle.value.getBoundingClientRect();
 		menuPos.value = { top: `${Math.round(r.bottom + 4)}px`, right: `${Math.round(window.innerWidth - r.right)}px` };
 	}
-	open.value = !open.value;
+	open.value = true;
+	await nextTick();
+	items()[0]?.focus();
 }
 
+/** Closes the menu and the panel, and gives the focus back to the menu button. */
 function close() {
 	open.value = false;
 	api.value = null;
 	toggle.value?.focus();
+}
+
+// Arrow keys, Home and End move between the menu's buttons.
+function menuKeys(e) {
+	const list = items();
+	const i = list.indexOf(document.activeElement);
+	const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
+	if (to === undefined) return;
+	e.preventDefault();
+	list[(to + list.length) % list.length]?.focus();
+}
+// Tabbing out of the menu closes it (its invisible backdrop would otherwise catch the next click).
+function leaveMenu(e) {
+	if (!menu.value?.contains(e.relatedTarget) && e.relatedTarget !== toggle.value) open.value = false;
+}
+// The panel is modal: Tab cycles inside it.
+function trapTab(e) {
+	const els = [...panel.value.querySelectorAll('button, [tabindex="0"]')];
+	const first = els[0];
+	const last = els[els.length - 1];
+	if (e.shiftKey && document.activeElement === first) {
+		e.preventDefault();
+		last.focus();
+	} else if (!e.shiftKey && document.activeElement === last) {
+		e.preventDefault();
+		first.focus();
+	}
 }
 
 const table = () => exportTable(sources.value, ctx.value);
@@ -93,20 +131,22 @@ const subject = (t) => props.title || t.columns[0] || props.kind;
 const name = (t, ext) => fileName([ctx.value.skin.label, subject(t), period.period.from, period.period.to], ext);
 
 function csv() {
-	open.value = false;
+	close();
 	const t = table();
 	downloadFile(new Blob([toCsv(t)], { type: 'text/csv;charset=utf-8' }), name(t, 'csv'));
 }
 function xlsx() {
-	open.value = false;
+	close();
 	const t = table();
 	downloadFile(toXlsx(t, subject(t)), name(t, 'xlsx'));
 }
-function showApi() {
+async function showApi() {
 	open.value = false;
 	const runs = sources.value.filter((s) => s.kind === 'query').flatMap((s) => s.runs);
 	const where = { mode: session.mode, residency: session.residency, customer: normalizeCustomer(session.customer), site: session.site };
 	api.value = toCurl(apiRequest(runs, where, ctx.value.label), where);
+	await nextTick();
+	panel.value?.querySelector('button')?.focus(); // into the dialog; Escape and × return to the menu button
 }
 async function copyApi() {
 	try {

@@ -81,6 +81,7 @@ const DEFAULT_UI = {
 	exportDownload: 'Download',
 	exportClose: 'Close',
 	qbFormula: 'Formula…',
+	qbPercent: 'Show as a percentage',
 	qbNumerator: 'Divide',
 	qbDenominator: 'By',
 	qbCopyLink: 'Copy link',

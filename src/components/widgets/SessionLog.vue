@@ -39,7 +39,7 @@
 			</li>
 		</ol>
 		<div v-if="inPeriod.length > pageSize" class="ehs-table__pager">
-			<span>{{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, inPeriod.length) }} / {{ inPeriod.length }}</span>
+			<span aria-live="polite">{{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, inPeriod.length) }} / {{ inPeriod.length }}</span>
 			<button type="button" class="ehs-table__page" :disabled="page === 0" aria-label="Previous page" @click="page--">‹</button>
 			<button type="button" class="ehs-table__page" :disabled="(page + 1) * pageSize >= inPeriod.length" aria-label="Next page" @click="page++">›</button>
 		</div>

@@ -10,6 +10,7 @@
 					type="button"
 					class="ehs-ff__item is-dimension"
 					:class="{ 'is-on': rows.includes(d) }"
+					:aria-pressed="rows.includes(d)"
 					:disabled="!canUse({ rows: [d] })"
 					:data-dim="d"
 					@click="setRows(d)"
@@ -23,6 +24,7 @@
 					type="button"
 					class="ehs-ff__item is-metric"
 					:class="{ 'is-on': metrics.includes(m) }"
+					:aria-pressed="metrics.includes(m)"
 					:disabled="!metrics.includes(m) && !canUse({ metrics: [...metrics, m] })"
 					:data-metric-toggle="m"
 					@click="toggleMetric(m)"
@@ -48,16 +50,16 @@
 					<table class="ehs-table ehs-ff__table">
 						<thead>
 							<tr v-if="columns">
-								<th :rowspan="2" class="is-dimension">{{ rows.map((d) => s.label(d)).join(' › ') }}</th>
-								<th v-for="c in colValues" :key="String(c)" :colspan="metrics.length" class="ehs-ff__colhead">{{ s.value(columns, c) }}</th>
-								<th :colspan="metrics.length" class="ehs-ff__colhead">{{ s.ui.total }}</th>
+								<th :rowspan="2" scope="col" class="is-dimension">{{ rows.map((d) => s.label(d)).join(' › ') }}</th>
+								<th v-for="c in colValues" :key="String(c)" :colspan="metrics.length" scope="colgroup" class="ehs-ff__colhead">{{ s.value(columns, c) }}</th>
+								<th :colspan="metrics.length" scope="colgroup" class="ehs-ff__colhead">{{ s.ui.total }}</th>
 							</tr>
 							<tr>
 								<template v-if="!columns">
-									<th v-for="d in rows" :key="d" class="is-dimension">{{ s.label(d) }}</th>
+									<th v-for="d in rows" :key="d" scope="col" class="is-dimension">{{ s.label(d) }}</th>
 								</template>
 								<template v-for="c in colKeys" :key="String(c)">
-									<th v-for="m in metrics" :key="m" class="is-metric">{{ s.label(m) }}</th>
+									<th v-for="m in metrics" :key="m" scope="col" class="is-metric">{{ s.label(m) }}</th>
 								</template>
 							</tr>
 							<tr class="ehs-table__totals">
@@ -77,7 +79,7 @@
 						</thead>
 						<tbody>
 							<tr v-for="r in pageRows" :key="r.key">
-								<td v-for="(d, i) in rowDims" :key="d" class="is-dimension">{{ s.value(d, r.dims[i]) }}</td>
+								<td v-for="(d, i) in rowDims" :key="d" role="rowheader" class="is-dimension">{{ s.value(d, r.dims[i]) }}</td>
 								<template v-for="c in colKeys" :key="String(c)">
 									<td v-for="m in metrics" :key="m" class="is-metric ehs-ff__cell">
 										<span class="ehs-ff__num">{{ s.metric(m, cell(r, c, m)) }}</span>
@@ -91,7 +93,7 @@
 						</tbody>
 					</table>
 					<div v-if="tableRows.length > pageSize" class="ehs-table__pager">
-						<span>{{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, tableRows.length) }} / {{ tableRows.length }}</span>
+						<span aria-live="polite">{{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, tableRows.length) }} / {{ tableRows.length }}</span>
 						<button type="button" class="ehs-table__page" :disabled="page === 0" aria-label="Previous page" @click="page--">‹</button>
 						<button type="button" class="ehs-table__page" :disabled="(page + 1) * pageSize >= tableRows.length" aria-label="Next page" @click="page++">›</button>
 					</div>

@@ -5,12 +5,13 @@
 		:class="[`ehs-widget--${kind}`, { 'ehs-widget--bare': bare }]"
 		:data-filters="shownFilters.length ? JSON.stringify(shownFilters) : null"
 	>
-		<!-- Export menu (CSV, Excel, API request) of whatever this widget shows. -->
-		<ExportMenu :title="title" :kind="kind" />
 		<header v-if="title" class="ehs-widget__head">
 			<h3 class="ehs-widget__title">{{ title }}</h3>
 			<span v-if="subtitle" class="ehs-widget__sub">{{ subtitle }}</span>
 		</header>
+		<!-- Export menu (CSV, Excel, API request) of whatever this widget shows. After the title, so
+		     a screen reader meets the widget's name first; positioned in the corner by CSS. -->
+		<ExportMenu :title="title" :kind="kind" />
 		<p v-if="drillSkipped && hasSelection" class="ehs-widget__notfiltered" data-test="not-filtered">{{ ui.notFiltered }}</p>
 		<p v-else-if="notCompared && segments.comparing" class="ehs-widget__notfiltered" data-test="not-compared">{{ ui.notCompared }}</p>
 		<div class="ehs-widget__body">

@@ -67,9 +67,9 @@ function zip(files) {
 
 const xml = (s) =>
 	String(s)
-		// Control characters are invalid in XML 1.0: matching them is the point of this pattern.
+		// Control characters (and U+FFFE, U+FFFF) are invalid in XML 1.0: matching them is the point of this pattern.
 		// eslint-disable-next-line no-control-regex
-		.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+		.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\uFFFE\uFFFF]/g, '')
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
 		.replace(/>/g, '&gt;')
@@ -88,7 +88,8 @@ function sheetXml({ columns, rows }) {
 				const ref = `${columnName(c)}${r}`;
 				if (v === null || v === undefined || v === '') return '';
 				if (typeof v === 'number') return Number.isFinite(v) ? `<c r="${ref}"><v>${v}</v></c>` : '';
-				return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+				// Excel holds at most 32,767 characters in a cell.
+				return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xml(String(v).slice(0, 32767))}</t></is></c>`;
 			})
 			.join('')}</row>`;
 	const body = [columns, ...rows].map((cells, i) => rowXml(cells, i + 1)).join('');

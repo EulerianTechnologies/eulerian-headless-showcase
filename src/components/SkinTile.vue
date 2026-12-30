@@ -1,11 +1,11 @@
 <template>
 	<article class="ehs-tile" :data-test="`tile-${skin.id}`">
-		<p class="ehs-tile__label">{{ skin.label }}</p>
+		<h2 class="ehs-tile__label">{{ skin.label }}</h2>
 		<!-- A real skin: its own context, theme and overview screen, at its native layout. -->
 		<div v-if="themeReady" class="ehs-skin" :data-skin="skin.id">
-			<main class="ehs-skin__main">
+			<div class="ehs-skin__main">
 				<DashboardGrid :screen="skin.screens.overview" :segment-bar="false" />
-			</main>
+			</div>
 		</div>
 	</article>
 </template>

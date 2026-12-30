@@ -2,6 +2,8 @@
 //   https://{customer}.api.eulerian.{com|ca}/ea/v2   (Europe: .com, Canada: .ca)
 // Also used to build the CSP connect-src at build time (see csp.js), so the CSP always matches
 // what the app may call.
+import { isValidCustomer } from './customer.js';
+
 export const RESIDENCIES = Object.freeze({
 	ca: Object.freeze({ id: 'ca', label: 'Canada', tld: 'ca' }),
 	eu: Object.freeze({ id: 'eu', label: 'Europe', tld: 'com' }),
@@ -11,6 +13,9 @@ export const RESIDENCIES = Object.freeze({
 export function apiHost(residencyId, customer) {
 	const r = RESIDENCIES[residencyId];
 	if (!r) throw new Error(`Unknown residency: ${residencyId}`);
+	// The token goes to this host: a customer that is not one plain DNS label is refused here too,
+	// not only by the login form (the CSP blocks other hosts, but dev builds have no CSP).
+	if (!isValidCustomer(customer)) throw new Error('Invalid customer domain');
 	return `${customer}.api.eulerian.${r.tld}`;
 }
 

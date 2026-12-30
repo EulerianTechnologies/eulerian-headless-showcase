@@ -120,7 +120,7 @@ import { useSkinStore } from '../stores/skin.js';
 import { usePeriodStore, liveBounds } from '../stores/period.js';
 import { activateLiveSite } from '../data/activate.js';
 import { skins } from '../skins/loader.js';
-import { RESIDENCIES, apiHost } from '../config/residency.js';
+import { RESIDENCIES } from '../config/residency.js';
 import { normalizeCustomer } from '../config/customer.js';
 import { LOGIN_DISCLAIMER, checkMessage } from '../config/copy.js';
 import { canVerify as canVerifyRule, canEnter } from '../auth/rules.js';
@@ -145,7 +145,8 @@ const token = bind('token');
 
 const residencyLabel = computed(() => RESIDENCIES[session.residency]?.label ?? '');
 const tld = computed(() => RESIDENCIES[session.residency]?.tld ?? 'com');
-const host = computed(() => apiHost(session.residency, normalizeCustomer(session.customer) || '…'));
+// Shown while typing: any text, so not apiHost() (which refuses an invalid customer).
+const host = computed(() => `${normalizeCustomer(session.customer) || '…'}.api.eulerian.${RESIDENCIES[session.residency]?.tld ?? 'com'}`);
 const canVerify = computed(() =>
 	canVerifyRule({ residency: session.residency, customer: session.customer, token: session.token, status: session.check.status }),
 );

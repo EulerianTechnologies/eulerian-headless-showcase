@@ -64,6 +64,7 @@
 			</label>
 			<div class="ehs-qb__share">
 				<button type="button" class="ehs-qb__btn ehs-qb__copy" data-test="qb-copy-link" @click="copyLink">{{ copied ? s.ui.qbLinkCopied : s.ui.qbCopyLink }}</button>
+				<span class="ehs-sr" aria-live="polite">{{ copied ? s.ui.qbLinkCopied : '' }}</span>
 				<!-- No clipboard access (an insecure context, a refused permission): the link to copy by hand. -->
 				<input v-if="manualLink" class="ehs-qb__link" data-test="qb-link" type="text" readonly :value="manualLink" :aria-label="s.ui.qbCopyLink" @focus="$event.target.select()" />
 			</div>
@@ -86,6 +87,7 @@ import { CHARTS, INTERVALS, initialChoice, fixChoice, builderWidget } from '../.
 import { encodeShare, decodeShare } from '../../skins/share.js';
 import { parseFormula } from '../../data/formulas.js';
 import { useSegmentsStore, ALL_ID } from '../../stores/segments.js';
+import { useSessionStore } from '../../stores/session.js';
 
 // Options (skin.yml): metrics (offered measures), dimensions (offered "group by" dimensions),
 // charts (subset of line, bar, table; default all), start ({ metrics, breakdown, chart,
@@ -139,15 +141,24 @@ function applyShared(shared) {
 const incoming = typeof route.query.q === 'string' ? decodeShare(route.query.q) : null;
 if (incoming) applyShared(incoming);
 
-// Every change rewrites the address (replace: no history entry per click), so the page address is
-// always the link to this exact view.
 const link = computed(() =>
 	encodeShare({ choice, segments: segments.chosen, period: { preset: period.preset, ...period.period } }),
 );
+/** The full address of this exact view. */
+const shareUrl = () => new URL(router.resolve({ name: route.name, params: route.params, query: { skin: ctx.value.skin.id, q: link.value } }).href, window.location.href).toString();
+
+// Demo: every change rewrites the address (replace: no history entry per click), so the page
+// address is always the link to this view. Live: segments may hold the site's own values (campaign
+// codes, page names), which should not stay in the browser's history, so the address stays clean
+// and "Copy link" builds the link on demand. A link opened in live mode is applied, then dropped.
+const live = computed(() => useSessionStore().mode === 'live');
 watch(
-	link,
-	(q) => {
-		if (route.query.q !== q || route.query.skin !== ctx.value.skin.id) router.replace({ query: { ...route.query, skin: ctx.value.skin.id, q } });
+	[link, live],
+	([q, isLive]) => {
+		const { q: _q, skin: _s, ...rest } = route.query;
+		if (isLive) {
+			if (_q !== undefined || _s !== undefined) router.replace({ query: rest });
+		} else if (_q !== q || _s !== ctx.value.skin.id) router.replace({ query: { ...rest, skin: ctx.value.skin.id, q } });
 	},
 	{ immediate: true },
 );
@@ -155,7 +166,7 @@ watch(
 const copied = ref(false);
 const manualLink = ref('');
 async function copyLink() {
-	const url = window.location.href;
+	const url = shareUrl();
 	try {
 		await navigator.clipboard.writeText(url);
 		copied.value = true;

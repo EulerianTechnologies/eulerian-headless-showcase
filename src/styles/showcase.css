@@ -6,6 +6,9 @@
 	gap: 0.75rem;
 }
 .ehs-bar__links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
 	color: #b9bdc7;
 	text-decoration: none;
 }
@@ -219,6 +222,7 @@
 	border-radius: var(--ehs-radius);
 }
 .ehs-tile__label {
+	margin: 0;
 	padding: 0.35rem 0.75rem;
 	background: #15171c;
 	color: #e9eaee;

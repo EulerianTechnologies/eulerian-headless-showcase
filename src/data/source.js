@@ -8,6 +8,8 @@ import { expandFormulas } from './formulas.js';
 let active = demoSource;
 
 export function setSource(source) {
+	// The previous live source stops sending (its queue holds the old token): logout, site switch.
+	if (active !== source && active !== demoSource) active?.dispose?.();
 	active = source ?? demoSource;
 }
 

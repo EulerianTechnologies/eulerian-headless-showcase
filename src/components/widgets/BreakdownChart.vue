@@ -43,6 +43,7 @@ const option = computed(() => {
 
 	const base = {
 		animation: false,
+		aria: { enabled: true }, // text description of the chart for screen readers
 		color: t.colors,
 		textStyle: { fontFamily: t.font, fontSize: t.fontSize, color: t.text },
 		tooltip: {

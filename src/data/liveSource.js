@@ -19,13 +19,26 @@ const TIMEOUT_MS = 60_000;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The per-minute window is shared by every live source of the tab: a site switch builds a new
+// source, and must not start a fresh minute.
+const starts = [];
+/** Tests only: forget the calls of earlier tests. */
+export function resetRateWindow() {
+	starts.length = 0;
+}
+
 /**
  * @param {{ residency: string, customer: string, token: string, site: string }} account
  * @param {{ fetchImpl?: typeof fetch, onLimit?: (state: { waiting: number, resumeAt: number } | null) => void }} [options]
  *   tests pass a fake fetch; onLimit hears when calls wait for the per-minute limit (null: none)
  */
-export function createLiveSource({ residency, customer, token, site }, { fetchImpl = (...a) => fetch(...a), onLimit = () => {} } = {}) {
+export function createLiveSource({ residency, customer, token: givenToken, site }, { fetchImpl = (...a) => fetch(...a), onLimit = () => {} } = {}) {
 	const base = `${apiBase(residency, customer)}/ea/${encodeURIComponent(site)}`;
+	// Dropped by dispose() (logout, site switch): nothing queued may send it after that.
+	let token = givenToken;
+	let closed = false;
+	const inflight = new Set(); // AbortControllers of calls on the wire
+	const closedError = () => Object.assign(new Error('Live source closed'), { name: 'AbortError' });
 
 	// --- HTTP: a small queue, so a screen of widgets never sends more than 2 requests at once.
 	let running = 0;
@@ -42,18 +55,21 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 	};
 	const schedule = (fn) =>
 		new Promise((resolve, reject) => {
-			queue.push(() => fn().then(resolve, reject));
+			if (closed) return reject(closedError());
+			const job = () => fn().then(resolve, reject);
+			job.reject = reject;
+			queue.push(job);
 			pump();
 			report();
 		});
 
 	// --- Rate limit: a sliding window of the last minute's call starts. A call over the limit
-	// waits until the oldest start leaves the window. Per source, so per tab and per site.
-	const starts = [];
+	// waits until the oldest start leaves the window. Shared by the tab's sources (see `starts`).
 	let blocked = 0; // calls waiting for the window (at most MAX_PARALLEL)
-	const report = () => onLimit(blocked ? { waiting: blocked + queue.length, resumeAt: starts[0] + WINDOW_MS } : null);
+	const report = () => !closed && onLimit(blocked ? { waiting: blocked + queue.length, resumeAt: starts[0] + WINDOW_MS } : null);
 	async function slot() {
 		for (;;) {
+			if (closed) throw closedError();
 			const now = Date.now();
 			while (starts.length && starts[0] <= now - WINDOW_MS) starts.shift();
 			if (starts.length < MAX_PER_MINUTE) {
@@ -76,6 +92,7 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 			await slot(); // before the timeout starts: waiting for the limit is not a slow answer
 			const controller = new AbortController();
 			const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+			inflight.add(controller);
 			let res;
 			try {
 				res = await fetchImpl(base + path, {
@@ -87,12 +104,14 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 					signal: controller.signal,
 				});
 			} catch {
-				throw new Error('Could not reach the Eulerian API');
+				throw closed ? closedError() : new Error('Could not reach the Eulerian API');
 			} finally {
 				clearTimeout(timer);
+				inflight.delete(controller);
 			}
 			if (res.status === 429 && attempt < MAX_RETRIES) {
 				await wait(parseRetryAfter(res.headers.get('Retry-After')) * 1000);
+				if (closed) throw closedError();
 				continue;
 			}
 			if (!res.ok) throw new Error(`Eulerian API error (HTTP ${res.status})`);
@@ -146,7 +165,22 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 		return cache.get(key);
 	};
 
+	/**
+	 * Stops the source for good (logout, another site): calls on the wire are aborted, queued and
+	 * waiting ones fail without being sent, and the token is dropped.
+	 */
+	function dispose() {
+		if (closed) return;
+		closed = true;
+		token = null;
+		for (const c of inflight) c.abort();
+		inflight.clear();
+		for (const job of queue.splice(0)) job.reject(closedError());
+		onLimit(null); // waiting calls wake up, see `closed` and fail; nothing more is reported
+	}
+
 	return {
+		dispose,
 		id: 'live',
 		site,
 		ready,

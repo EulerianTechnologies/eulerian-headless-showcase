@@ -86,9 +86,10 @@ const option = computed(() => {
 
 	return {
 		animation: false,
+		aria: { enabled: true }, // text description of the chart for screen readers
 		textStyle: { fontFamily: t.font, fontSize: t.fontSize, color: t.text },
 		grid: { left: 8, right: 8, top: w.legend || variants.value ? 32 : 12, bottom: 4, containLabel: true },
-		legend: w.legend || variants.value ? { top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: t.text } } : undefined,
+		legend: w.legend || variants.value ? { type: 'scroll', top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: t.text } } : undefined,
 		tooltip: {
 			trigger: 'axis',
 			backgroundColor: t.tooltipBg,

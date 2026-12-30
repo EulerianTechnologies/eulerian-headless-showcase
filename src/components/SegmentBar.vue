@@ -1,5 +1,5 @@
 <template>
-	<div class="ehs-segbar" data-test="segment-bar">
+	<div class="ehs-segbar" data-test="segment-bar" @keydown.esc="open && close()">
 		<button
 			ref="toggleEl"
 			type="button"
@@ -7,9 +7,9 @@
 			data-test="segments-toggle"
 			aria-controls="ehs-segpanel"
 			:aria-expanded="open"
-			@click="open = !open"
+			@click="togglePanel"
 		>
-			{{ ui.segments }}<span v-if="segments.selected.length" class="ehs-segbar__count">{{ segments.selected.length }}</span>
+			{{ ui.segments }}<span v-if="segments.selected.length" class="ehs-sr">: </span><span v-if="segments.selected.length" class="ehs-segbar__count">{{ segments.selected.length }}</span>
 		</button>
 		<!-- Picked segments, in their comparison colours; × unpicks one. -->
 		<span v-for="(seg, i) in segments.chosen" :key="seg.id" class="ehs-segchip" :data-test="`seg-chip-${seg.id}`" :title="segmentSummary(seg, s)">
@@ -18,7 +18,7 @@
 			<button type="button" class="ehs-segchip__remove" :aria-label="`${ui.drillClear}: ${segmentName(seg, ui)}`" @click="segments.toggle(seg.id)">×</button>
 		</span>
 
-		<div v-if="open" id="ehs-segpanel" ref="panelEl" class="ehs-segpanel" data-test="segment-panel" @keydown.esc="close">
+		<div v-if="open" id="ehs-segpanel" ref="panelEl" class="ehs-segpanel" data-test="segment-panel">
 			<!-- List: pick up to MAX_SELECTED; one filters the screen, more compare. -->
 			<template v-if="!draft">
 				<p class="ehs-segpanel__hint">{{ ui.segmentHint }}</p>
@@ -37,7 +37,7 @@
 						</label>
 						<span class="ehs-segpanel__actions">
 							<button type="button" class="ehs-segpanel__link" :data-test="`seg-edit-${seg.id}`" @click="edit(seg)">{{ ui.segmentEdit }}</button>
-							<button type="button" class="ehs-segpanel__link" :data-test="`seg-delete-${seg.id}`" @click="segments.remove(seg.id)">{{ ui.segmentDelete }}</button>
+							<button type="button" class="ehs-segpanel__link" :data-test="`seg-delete-${seg.id}`" @click="remove(seg.id)">{{ ui.segmentDelete }}</button>
 						</span>
 					</li>
 				</ul>
@@ -55,6 +55,7 @@
 				</label>
 				<fieldset v-for="(c, i) in draft.conditions" :key="c.key" class="ehs-segform__cond" :data-test="`seg-cond-${i}`">
 					<legend v-if="i > 0" class="ehs-segform__and">{{ ui.segmentAnd }}</legend>
+					<legend v-else class="ehs-sr">{{ s.label(c.dim) }}</legend>
 					<div class="ehs-segform__row">
 						<select data-test="seg-dim" :value="c.dim" :aria-label="ui.dimensions" @change="setDim(c, $event.target.value)">
 							<option v-for="d in dims" :key="d" :value="d">{{ s.label(d) }}</option>
@@ -66,7 +67,7 @@
 						<button type="button" class="ehs-segpanel__link" :aria-label="ui.segmentDelete" @click="draft.conditions.splice(i, 1)">×</button>
 					</div>
 					<p v-if="!values[c.dim]" class="ehs-segform__loading">{{ ui.loading }}</p>
-					<div v-else class="ehs-segform__values">
+					<div v-else class="ehs-segform__values" role="group" :aria-label="s.label(c.dim)">
 						<label v-for="v in valuesFor(c)" :key="String(v)" class="ehs-segform__value">
 							<input type="checkbox" :data-test="`seg-value-${v}`" :checked="c.values.includes(v)" @change="toggleValue(c, v)" />
 							{{ s.value(c.dim, v) }}
@@ -78,7 +79,7 @@
 				<p v-if="formError" class="ehs-segform__error" role="alert">{{ formError }}</p>
 				<div class="ehs-segpanel__foot">
 					<button type="submit" class="ehs-segpanel__btn" data-test="seg-save">{{ ui.segmentSave }}</button>
-					<button type="button" class="ehs-segpanel__link" @click="draft = null">{{ ui.segmentCancel }}</button>
+					<button type="button" class="ehs-segpanel__link" @click="backToList">{{ ui.segmentCancel }}</button>
 				</div>
 			</form>
 		</div>
@@ -86,7 +87,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useSkin } from '../skins/context.js';
 import { useSegmentsStore, segmentFilters, segmentError, SEGMENT_DIMENSIONS, MAX_SELECTED, ALL_ID } from '../stores/segments.js';
 import { usePeriodStore } from '../stores/period.js';
@@ -107,9 +108,26 @@ const formError = ref('');
 const full = computed(() => segments.selected.length >= MAX_SELECTED);
 const isPicked = (id) => segments.selected.includes(id);
 
-function close() {
+// Focus follows the panel: into it on open, back to the Segments button on close, and to a
+// control that still exists when the one used disappears (Edit, Save, Cancel, Delete).
+const focusIn = (sel) => nextTick(() => (panelEl.value?.querySelector(sel) ?? panelEl.value?.querySelector('input, button'))?.focus());
+async function togglePanel() {
+	if (open.value) return close();
+	open.value = true;
+	focusIn('input');
+}
+function close({ refocus = true } = {}) {
 	open.value = false;
 	draft.value = null;
+	if (refocus) toggleEl.value?.focus();
+}
+function backToList() {
+	draft.value = null;
+	focusIn('[data-test=seg-new]');
+}
+function remove(id) {
+	segments.remove(id);
+	focusIn('[data-test=seg-new]');
 }
 
 // A press outside the open panel closes it (an unsaved segment draft is dropped, as with Cancel).
@@ -119,7 +137,7 @@ const panelEl = ref(null);
 const toggleEl = ref(null);
 function onOutside(e) {
 	if (panelEl.value?.contains(e.target) || toggleEl.value?.contains(e.target)) return;
-	close();
+	close({ refocus: false }); // the press already put the focus where the user wanted it
 }
 watch(open, (isOpen) => {
 	if (isOpen) document.addEventListener('mousedown', onOutside);
@@ -164,6 +182,7 @@ function edit(seg) {
 	draft.value = seg
 		? { id: seg.id, name: seg.name, conditions: seg.conditions.map(condition) }
 		: { name: '', conditions: [condition()] };
+	focusIn('[data-test=seg-name]');
 }
 function addCondition() {
 	draft.value.conditions.push(condition({ dim: dims.value.find((d) => !draft.value.conditions.some((c) => c.dim === d)) }));
@@ -185,6 +204,6 @@ function save() {
 	const id = segments.save(seg);
 	// A new segment is picked right away: that is why it was made.
 	if (!seg.id && !isPicked(id)) segments.toggle(id);
-	draft.value = null;
+	backToList();
 }
 </script>
