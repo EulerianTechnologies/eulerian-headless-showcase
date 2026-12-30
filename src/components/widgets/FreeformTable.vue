@@ -1,5 +1,5 @@
 <template>
-	<WidgetFrame kind="freeform" :title="widget.title" :bare="widget.bare" :filters="widget.filters" :drill-skipped="drillSkipped" :loading="loading" :ready="!!main" :error="error">
+	<WidgetFrame kind="freeform" :title="widget.title" :bare="widget.bare" :filters="widget.filters" :drill-skipped="drillSkipped" :not-compared="notCompared" :loading="loading" :ready="!!main" :error="error">
 		<div class="ehs-ff" :class="{ 'ehs-ff--rail': widget.rail }">
 			<!-- Component rail: pick the rows dimension and toggle metrics. -->
 			<aside v-if="widget.rail" class="ehs-ff__rail" data-test="ff-rail">
@@ -124,7 +124,7 @@ const rows = ref([...props.widget.rows]);
 const columns = ref(props.widget.columns ?? null);
 const metrics = ref([...props.widget.metrics]);
 const effective = computed(() => ({ ...props.widget, rows: rows.value, columns: columns.value, metrics: metrics.value }));
-const { results, loading, error, drillSkipped } = useWidgetData(() => effective.value);
+const { results, loading, error, drillSkipped, notCompared } = useWidgetData(() => effective.value);
 
 /** Would the source answer this variation of the table? Unsupported rail items are disabled. */
 function canUse(change) {

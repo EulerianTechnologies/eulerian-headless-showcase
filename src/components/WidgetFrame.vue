@@ -9,7 +9,8 @@
 			<h3 class="ehs-widget__title">{{ title }}</h3>
 			<span v-if="subtitle" class="ehs-widget__sub">{{ subtitle }}</span>
 		</header>
-		<p v-if="drillSkipped && drill?.steps.value.length" class="ehs-widget__notfiltered" data-test="not-filtered">{{ ui.notFiltered }}</p>
+		<p v-if="drillSkipped && hasSelection" class="ehs-widget__notfiltered" data-test="not-filtered">{{ ui.notFiltered }}</p>
+		<p v-else-if="notCompared && segments.comparing" class="ehs-widget__notfiltered" data-test="not-compared">{{ ui.notCompared }}</p>
 		<div class="ehs-widget__body">
 			<p v-if="error?.unavailable" class="ehs-widget__unavailable" data-test="unavailable">
 				{{ ui.unavailable }}<small>{{ error.message }}</small>
@@ -25,6 +26,7 @@
 import { computed } from 'vue';
 import { useSkin } from '../skins/context.js';
 import { useDrill } from '../composables/useDrill.js';
+import { useSegmentsStore, segmentFilters } from '../stores/segments.js';
 
 const props = defineProps({
 	kind: { type: String, required: true },
@@ -35,12 +37,20 @@ const props = defineProps({
 	ready: { type: Boolean, default: false },
 	error: { type: [String, Object], default: null }, // string, or { unavailable, message }
 	filters: { type: Array, default: null },
-	drillSkipped: { type: Boolean, default: false }, // the screen's drill-down does not apply here
+	drillSkipped: { type: Boolean, default: false }, // the screen's drill-down or segment does not apply here
+	notCompared: { type: Boolean, default: false }, // segments are compared, this widget shows one answer
 });
 
 const skin = useSkin();
 const ui = computed(() => skin.value.ui);
-// Filters behind the numbers shown: the widget's own, plus the screen's drill-down when it applies.
+// Filters behind the numbers shown: the widget's own, plus the screen's drill-down and the picked
+// segment when they apply. Compared segments are not listed: each has its own numbers.
 const drill = useDrill();
-const shownFilters = computed(() => [...(props.filters ?? []), ...(props.drillSkipped ? [] : drill?.filters.value ?? [])]);
+const segments = useSegmentsStore();
+const hasSelection = computed(() => !!drill?.steps.value.length || segments.selected.length > 0);
+const shownFilters = computed(() => {
+	if (props.drillSkipped) return props.filters ?? [];
+	const seg = segments.filtering ? segmentFilters(segments.chosen[0]) : [];
+	return [...(props.filters ?? []), ...(drill?.filters.value ?? []), ...seg];
+});
 </script>

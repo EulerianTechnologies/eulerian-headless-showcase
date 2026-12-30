@@ -6,7 +6,7 @@ v1 scope is defined in [HANDOFF.md](HANDOFF.md). The items below are deferred to
 
 - **Funnels.**
 - **Retention and cohorts.**
-- **Segmentation:** segment builders, segment comparison, and event segmentation and insights query builders. Until then Style #7 and Style #8 are dashboard views.
+- **Query builder, next steps:** formulas between measures, saved questions, and conditions on hit-level dimensions (pages). The segment builder, segment comparison and the query builder itself are in v1.
 - **Live session data from Eulerian**, replacing the synthetic session log. The Eulerian Data Warehouse holds the log-level data; spec in [docs/session-log-handoff.md](docs/session-log-handoff.md).
 
 ## Live data (from M6)

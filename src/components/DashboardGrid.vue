@@ -1,4 +1,5 @@
 <template>
+	<SegmentBar v-if="segmentBar" />
 	<!-- Drill-down breadcrumb: shown once a table row was clicked; each step can be undone. -->
 	<nav v-if="drill.steps.value.length" class="ehs-drill" data-test="drill-bar" :aria-label="s.ui.drillClear">
 		<button type="button" class="ehs-drill__step" data-test="drill-all" @click="drill.popTo(0)">{{ s.ui.drillAll }}</button>
@@ -27,6 +28,7 @@
 <script setup>
 import { computed } from 'vue';
 import { WIDGETS } from './registry.js';
+import SegmentBar from './SegmentBar.vue';
 import { provideDrill } from '../composables/useDrill.js';
 import { useSkin } from '../skins/context.js';
 
@@ -35,7 +37,8 @@ import { useSkin } from '../skins/context.js';
 // Widgets register their data with the collector the shell provides (go headless reads it).
 // The grid also owns the screen's drill-down state: the shell keys it by skin, screen and site,
 // so a new screen starts undrilled.
-defineProps({ screen: { type: Object, required: true } });
+// segmentBar: false in the all heads tiles, where one shared bar sits above every head.
+defineProps({ screen: { type: Object, required: true }, segmentBar: { type: Boolean, default: true } });
 const drill = provideDrill();
 const skin = useSkin();
 const s = computed(() => skin.value);

@@ -3,6 +3,7 @@ import { checkQuery } from '../data/split.js';
 import { WIDGETS } from '../components/registry.js';
 import { widgetQuery } from './widgetQuery.js';
 import { navLeaves } from './loader.js';
+import { CHARTS, initialChoice, builderWidget } from './queryBuilder.js';
 import { ICONS } from '../components/icons.js';
 
 const CHART_HEIGHTS = [200, 240, 280, 320, 360];
@@ -80,6 +81,25 @@ export function validateSkin(skin) {
 				}
 			}
 			for (const m of w.rail?.metrics ?? []) if (!METRICS[m]) problems.push(`${where(s.id, i)}: rail has unknown metric ${m}`);
+			// Query builder: known options, and a first question the data layer can answer.
+			if (w.component === 'QueryBuilder') {
+				if (!w.metrics?.length) problems.push(`${where(s.id, i)}: QueryBuilder needs metrics`);
+				for (const m of w.metrics ?? []) if (!METRICS[m]) problems.push(`${where(s.id, i)}: QueryBuilder has unknown metric ${m}`);
+				for (const d of w.dimensions ?? []) if (!DIMENSIONS[d] || d === 'date') problems.push(`${where(s.id, i)}: QueryBuilder has unknown dimension ${d}`);
+				for (const c of w.charts ?? []) if (!CHARTS.includes(c)) problems.push(`${where(s.id, i)}: QueryBuilder has unknown chart ${c}`);
+				if (w.metrics?.length) {
+					const start = initialChoice(w);
+					for (const m of start.metrics) if (!w.metrics.includes(m)) problems.push(`${where(s.id, i)}: start metric ${m} is not offered`);
+					if (start.breakdown && !(w.dimensions ?? []).includes(start.breakdown)) problems.push(`${where(s.id, i)}: start breakdown ${start.breakdown} is not offered`);
+					for (const q of widgetQuery(builderWidget(w, start), { period: { from: '2026-09-01', to: '2026-09-30' }, compare: null })) {
+						try {
+							checkQuery(q);
+						} catch (e) {
+							problems.push(`${where(s.id, i)} (QueryBuilder start): ${e.message}`);
+						}
+					}
+				}
+			}
 			for (const q of widgetQuery(w, { period: { from: '2026-09-01', to: '2026-09-30' }, compare: null })) {
 				try {
 					checkQuery(q);

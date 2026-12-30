@@ -9,4 +9,5 @@ export const WIDGETS = {
 	DataTable: defineAsyncComponent(() => import('./widgets/DataTable.vue')),
 	FreeformTable: defineAsyncComponent(() => import('./widgets/FreeformTable.vue')),
 	SessionLog: defineAsyncComponent(() => import('./widgets/SessionLog.vue')),
+	QueryBuilder: defineAsyncComponent(() => import('./widgets/QueryBuilder.vue')),
 };

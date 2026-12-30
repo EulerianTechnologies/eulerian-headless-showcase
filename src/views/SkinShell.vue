@@ -60,6 +60,19 @@
 		</div>
 
 
+		<!-- Live mode: dimensions the site does not declare leave their reports empty. Neutral chrome,
+		     like the bar above; dismissed per site. -->
+		<div v-if="undeclaredShown.length" class="ehs-warn" role="status" data-test="dims-warning">
+			<p class="ehs-warn__text">
+				<strong>{{ undeclaredShown.length }} {{ undeclaredShown.length > 1 ? 'dimensions are' : 'dimension is' }} not declared on {{ session.site }}:</strong>
+				{{ undeclaredShown.map((d) => DIMENSIONS[d].label).join(', ') }}. Reports that use
+				{{ undeclaredShown.length > 1 ? 'them' : 'it' }} stay empty. Declare
+				{{ undeclaredShown.length > 1 ? 'them' : 'it' }} in Eulerian (Dimension Explorer) to fill in the data: a dimension is
+				collected from its declaration date onward.
+			</p>
+			<button type="button" class="ehs-warn__close" data-test="dims-warning-close" aria-label="Dismiss" @click="dismissedFor = session.site">×</button>
+		</div>
+
 		<!-- Go headless: the skin animates away but stays mounted (v-show), so its widgets keep their
 		     data in the collector and the panel shows exactly what the head was drawing. -->
 		<HeadlessPanel
@@ -138,6 +151,7 @@ import { ensureTheme } from '../skins/theme.js';
 import { appTitle, footerDisclaimer, showcaseNotice } from '../config/copy.js';
 import { logout } from '../auth/logout.js';
 import { activateLiveSite } from '../data/activate.js';
+import { DIMENSIONS } from '../data/catalog.js';
 
 // `skinOverride` renders a skin object that is not in skins/ (tests use it for a fixture skin).
 const props = defineProps({ skinOverride: { type: Object, default: null } });
@@ -190,6 +204,10 @@ const defaultRuleLabel = computed(() => {
 	return d ? `${d.name} (default)` : 'Site default';
 });
 const otherRules = computed(() => session.attributionRules.filter((r) => !r.isDefault));
+
+// Undeclared dimensions of the live site, until dismissed (a new site shows its own list).
+const dismissedFor = ref(null);
+const undeclaredShown = computed(() => (session.mode === 'live' && dismissedFor.value !== session.site ? session.undeclared : []));
 
 function go(id) {
 	headless.value = false;

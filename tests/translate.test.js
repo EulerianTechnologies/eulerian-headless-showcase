@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { normalizeQuery } from '../src/data/query.js';
-import { planQuery, siteContext } from '../src/data/translate.js';
+import { planQuery, siteContext, undeclaredDimensions } from '../src/data/translate.js';
 
 // Request bodies and response parsing against fixtures shaped like the real API answers
 // (docs/eulerian-api.md). The demo account has Page (desource 1), Ville (29), Navigateur (32).
@@ -18,6 +18,18 @@ describe('site context', () => {
 		expect(ctx.dims).toEqual({ page: 'Page', landing_page: 'Page', city: 'Ville', browser: 'Navigateur' });
 		expect(ctx.deviceId('mobile')).toBe(2);
 		expect(ctx.deviceId('Desktop')).toBe(1);
+	});
+
+	it('lists the dimensions the site does not declare (not device, not landing page)', () => {
+		const missing = undeclaredDimensions(ctx);
+		expect(missing).toContain('country');
+		expect(missing).toContain('page_group');
+		expect(missing).not.toContain('page');
+		expect(missing).not.toContain('city');
+		expect(missing).not.toContain('device');
+		expect(missing).not.toContain('landing_page');
+		// The non-"_s" desource counts too: country on desource 53.
+		expect(undeclaredDimensions(siteContext([{ name: 'Pays', desource: 53 }], []))).not.toContain('country');
 	});
 });
 

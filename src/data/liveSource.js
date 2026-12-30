@@ -1,5 +1,5 @@
 import { normalizeQuery } from './query.js';
-import { planQuery, siteContext } from './translate.js';
+import { planQuery, siteContext, undeclaredDimensions } from './translate.js';
 import { checkScope } from './scope.js';
 import { apiBase } from '../config/residency.js';
 import { authHeaders } from '../config/api.js';
@@ -100,6 +100,10 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 		)
 		.catch(() => []);
 
+	// Dimensions the site does not declare, for the header warning. A failed discovery is reported
+	// by the widgets themselves, so it gives no warning here.
+	const undeclared = ready.then(undeclaredDimensions).catch(() => []);
+
 	// --- Reports, cached by body.
 	const cache = new Map();
 	const runReport = (body) => {
@@ -118,6 +122,8 @@ export function createLiveSource({ residency, customer, token, site }, { fetchIm
 		ready,
 		/** Promise of [{ id, name, isDefault, type }], [] when the site has none or they cannot be read. */
 		attributionRules,
+		/** Promise of the neutral dimension ids the site does not declare ([] if discovery failed). */
+		undeclared,
 
 		async query(neutralQuery) {
 			const q = normalizeQuery(neutralQuery);

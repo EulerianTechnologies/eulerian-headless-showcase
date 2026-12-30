@@ -1,5 +1,5 @@
 <template>
-	<WidgetFrame kind="sessions" :title="widget.title" :bare="widget.bare" :loading="loading" :ready="!!all" :error="error">
+	<WidgetFrame kind="sessions" :title="widget.title" :bare="widget.bare" drill-skipped :loading="loading" :ready="!!all" :error="error">
 		<p class="ehs-log__notice" :class="{ 'is-live': live }" data-test="synthetic-notice">
 			{{ live ? s.ui.syntheticNotice : s.ui.sessionsLabel }}
 		</p>

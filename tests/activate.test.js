@@ -6,7 +6,7 @@ const created = [];
 vi.mock('../src/data/liveSource.js', () => ({
 	createLiveSource: (opts) => {
 		created.push(opts);
-		return { attributionRules: Promise.resolve([]) };
+		return { attributionRules: Promise.resolve([]), undeclared: Promise.resolve([]) };
 	},
 }));
 vi.mock('../src/data/source.js', () => ({ setSource: () => {} }));
@@ -15,7 +15,7 @@ const { activateLiveSite } = await import('../src/data/activate.js');
 
 describe('activateLiveSite', () => {
 	it('passes the normalised customer domain to the live source', () => {
-		activateLiveSite({ residency: 'eu', customer: ' Dem ', token: 't', site: 'demo-fr', setAttributionRules: () => {} });
+		activateLiveSite({ residency: 'eu', customer: ' Dem ', token: 't', site: 'demo-fr', setAttributionRules: () => {}, setUndeclared: () => {} });
 		expect(created[0]).toMatchObject({ customer: 'dem', site: 'demo-fr' });
 	});
 });

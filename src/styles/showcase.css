@@ -285,3 +285,15 @@
 .ehs-anatomy__table-wrap {
 	overflow-x: auto;
 }
+
+/* The shared segment bar sits outside any head: neutral values for the skin properties it uses. */
+.ehs-heads__segments {
+	--skin-fg: #1b1d22;
+	--skin-muted: #5f6470;
+	--skin-border: #d0d4dc;
+	--skin-surface: #ffffff;
+	--skin-bg: #ffffff;
+	--skin-accent: #3a5bd9;
+	--skin-radius: 6px;
+	--skin-gap: 1rem;
+}

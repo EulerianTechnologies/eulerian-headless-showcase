@@ -4,7 +4,7 @@
 		<!-- A real skin: its own context, theme and overview screen, at its native layout. -->
 		<div v-if="themeReady" class="ehs-skin" :data-skin="skin.id">
 			<main class="ehs-skin__main">
-				<DashboardGrid :screen="skin.screens.overview" />
+				<DashboardGrid :screen="skin.screens.overview" :segment-bar="false" />
 			</main>
 		</div>
 	</article>

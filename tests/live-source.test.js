@@ -42,6 +42,13 @@ function fakeApi({ rateLimitFirst = false } = {}) {
 }
 
 describe('live source', () => {
+	it('reports the dimensions the site does not declare', async () => {
+		const src = createLiveSource(ACCOUNT, { fetchImpl: fakeApi().fetchImpl });
+		const missing = await src.undeclared;
+		expect(missing).toContain('city');
+		expect(missing).not.toContain('page');
+	});
+
 	it('never sends more than 2 requests at once, and caches identical reports', async () => {
 		const api = fakeApi();
 		const src = createLiveSource(ACCOUNT, { fetchImpl: api.fetchImpl });

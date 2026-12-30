@@ -34,7 +34,7 @@ These are settled. Changing any of them needs the project owner's approval.
 
 ## v1 scope and backlog
 
-v1 ships eight skins, the login panel, demo and live data, a synthetic session log and the showcase features. Funnels, retention and segmentation wait for a later version.
+v1 ships eight skins, the login panel, demo and live data, a synthetic session log, segments, a query builder and the showcase features. Funnels and retention wait for a later version.
 
 In v1:
 
@@ -42,6 +42,8 @@ In v1:
 - Login panel with residency, grid, token, credential check, skin selection and disclaimer.
 - Demo data source and live data source behind one query function.
 - Session log on synthetic data, used by Style #5 and Style #6.
+- Segments on every skin: a builder (visit conditions on channel, source, campaign, device, browser, OS, country, city), one segment to filter every widget, two to four to compare them side by side (added Dec 30 2026, project owner).
+- Query builder (widget `QueryBuilder`): measures, group by, chart and interval picked by the user. Style #7 (Segmentation) and Style #8 (Insights) have a screen for it.
 - Showcase features: go headless, all heads grid, anatomy page, about page.
 - Deployment to GitHub Pages.
 
@@ -49,10 +51,9 @@ Deferred, to record in `ROADMAP.md` at repo creation:
 
 - Funnels.
 - Retention and cohorts.
-- Segmentation: segment builders, segment comparison, and event segmentation and insights query builders.
 - Live session data from Eulerian, replacing the synthetic session log.
 
-Dimension breakdowns in normal reports stay in v1. Because the query builders are deferred, Style #7 and Style #8 are dashboard views in v1.
+Dimension breakdowns in normal reports stay in v1. Segments, segment comparison and the query builder moved into v1 on Dec 30 2026.
 
 ## Login panel
 
@@ -91,7 +92,7 @@ Editing residency, customer or token after a successful check resets the state t
 | 429 | "Too many attempts. Retry in N seconds." N comes from `Retry-After` |
 | Unknown customer, network error, CORS error, 5xx or timeout | "Could not reach {host}. Check the customer domain and the residency, or try again later." |
 
-During development only, `npm run dev` can pre-fill the customer domain and token from the git-ignored `.env.development.local` (see `.env.example`). This shortcut is temporary and is removed before production (project owner, Oct 10 2026).
+Credentials are always typed on the login panel. The development pre-fill from `.env.development.local` was removed on Dec 30 2026.
 
 ### Step 2: skin and disclaimer
 

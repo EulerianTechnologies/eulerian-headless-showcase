@@ -171,21 +171,13 @@ function enter() {
 // Dev-only hint listing the MSW scenarios. The DEV branch is stripped from production builds.
 const mockTokens = shallowRef(null);
 const mockCustomers = ref('');
-if (import.meta.env.DEV && import.meta.env.MODE !== 'test') {
-	// TEMPORARY, remove before production (owner request, Oct 10 2026): pre-fill the demo
-	// account from the git-ignored .env.development.local (loaded by `npm run dev` only), so
-	// live mode can be iterated on quickly. The token never sits in the source code.
-	if (import.meta.env.VITE_DEV_CUSTOMER && !session.customer) session.setField('customer', import.meta.env.VITE_DEV_CUSTOMER);
-	if (import.meta.env.VITE_DEV_TOKEN && !session.token) session.setField('token', import.meta.env.VITE_DEV_TOKEN);
-
-	if (import.meta.env.VITE_MOCKS !== 'off') {
-		import('../../mocks/handlers.js').then((m) => {
-			mockTokens.value = m.MOCK_TOKENS;
-			mockCustomers.value = Object.entries(m.MOCK_CUSTOMERS)
-				.map(([r, c]) => `${RESIDENCIES[r].label}: ${c.join(', ')}`)
-				.join(' · ');
-		});
-	}
+if (import.meta.env.DEV && import.meta.env.MODE !== 'test' && import.meta.env.VITE_MOCKS !== 'off') {
+	import('../../mocks/handlers.js').then((m) => {
+		mockTokens.value = m.MOCK_TOKENS;
+		mockCustomers.value = Object.entries(m.MOCK_CUSTOMERS)
+			.map(([r, c]) => `${RESIDENCIES[r].label}: ${c.join(', ')}`)
+			.join(' · ');
+	});
 }
 </script>
 

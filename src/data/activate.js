@@ -14,4 +14,7 @@ export function activateLiveSite(session) {
 	const site = session.site;
 	session.setAttributionRules(site, []);
 	source.attributionRules.then((rules) => session.setAttributionRules(site, rules));
+	// The header warns about dimensions the site does not declare (their reports stay empty).
+	session.setUndeclared(site, []);
+	source.undeclared.then((dims) => session.setUndeclared(site, dims));
 }

@@ -27,6 +27,7 @@ export const useSessionStore = defineStore('session', {
 		// Shared by every skin, like the period, so all heads show the same split.
 		attribution: null,
 		attributionRules: [], // [{ id, name, isDefault, type }] of the current site
+		undeclared: [], // live only: neutral dimension ids the current site does not declare
 	}),
 	getters: {
 		verified: (s) => s.check.status === 'verified',
@@ -67,6 +68,7 @@ export const useSessionStore = defineStore('session', {
 			// Rule ids are per site.
 			this.attribution = null;
 			this.attributionRules = [];
+			this.undeclared = [];
 		},
 
 		/** Rules discovered for `site`; ignored when the user has moved to another site since. */
@@ -74,6 +76,11 @@ export const useSessionStore = defineStore('session', {
 			if (site !== this.site) return;
 			this.attributionRules = rules;
 			if (!rules.some((r) => r.id === this.attribution)) this.attribution = null;
+		},
+
+		/** Undeclared dimensions found for `site`; ignored when the user has moved to another site since. */
+		setUndeclared(site, dims) {
+			if (site === this.site) this.undeclared = dims;
 		},
 
 		/** A rule id, or null / '' for the site default (sent as no rule, which shares the cache). */

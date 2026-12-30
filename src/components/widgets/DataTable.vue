@@ -1,5 +1,5 @@
 <template>
-	<WidgetFrame kind="table" :title="widget.title" :bare="widget.bare" :filters="widget.filters" :drill-skipped="drillSkipped" :loading="loading" :ready="!!result" :error="error">
+	<WidgetFrame kind="table" :title="widget.title" :bare="widget.bare" :filters="widget.filters" :drill-skipped="drillSkipped" :not-compared="notCompared" :loading="loading" :ready="!!result" :error="error">
 		<div v-if="result" class="ehs-table-wrap">
 			<div v-if="widget.search || secondaryOptions.length" class="ehs-table__tools">
 				<input v-if="widget.search" v-model="search" class="ehs-table__search" type="search" :placeholder="s.ui.search" :aria-label="s.ui.search" />
@@ -30,6 +30,7 @@
 						<td v-if="widget.rank"></td>
 						<td v-for="c in columns" :key="c.id" :class="`is-${c.kind}`" :data-metric="c.kind === 'metric' ? c.id : null" :data-raw="c.kind === 'metric' ? result.totals[c.id] : null">
 							<template v-if="c.kind === 'dimension'">{{ c === columns[0] ? s.ui.total : '' }}</template>
+							<SegmentValues v-else-if="compared" :items="compared.map((v) => v.results[0].totals[c.id])" :segments="compared" :metric="c.id" test="seg-total" />
 							<template v-else>
 								<span class="ehs-table__total">{{ s.metric(c.id, result.totals[c.id]) }}</span>
 								<span v-if="widget.percentOfTotal && additive(c.id)" class="ehs-table__oftotal">{{ s.ui.ofTotal }}: {{ s.fmt.percent(1) }}</span>
@@ -57,6 +58,7 @@
 								</button>
 								<template v-else>{{ s.value(c.id, r[c.id]) }}</template>
 							</template>
+							<SegmentValues v-else-if="compared" :items="segRows.map((m) => m.get(rowKey(r))?.[c.id] ?? null)" :segments="compared" :metric="c.id" test="seg-cell" />
 							<template v-else>
 								{{ s.metric(c.id, r[c.id]) }}
 								<span v-if="widget.percentOfTotal && additive(c.id) && result.totals[c.id]" class="ehs-table__pct">
@@ -78,6 +80,7 @@
 						<td v-if="widget.rank"></td>
 						<td v-for="c in columns" :key="c.id" :class="`is-${c.kind}`" :data-metric="c.kind === 'metric' ? c.id : null" :data-raw="c.kind === 'metric' ? result.totals[c.id] : null">
 							<template v-if="c.kind === 'dimension'">{{ c === columns[0] ? s.ui.total : '' }}</template>
+							<SegmentValues v-else-if="compared" :items="compared.map((v) => v.results[0].totals[c.id])" :segments="compared" :metric="c.id" test="seg-total" />
 							<template v-else>
 								{{ s.metric(c.id, result.totals[c.id]) }}
 								<span v-if="previous" class="ehs-table__cmp" data-test="cmp-total">
@@ -101,6 +104,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import WidgetFrame from '../WidgetFrame.vue';
+import SegmentValues from '../SegmentValues.vue';
 import { useSkin } from '../../skins/context.js';
 import { useWidgetData } from '../../composables/useWidgetData.js';
 import { isAdditive } from '../../data/scope.js';
@@ -156,7 +160,7 @@ const secondaryOptions = computed(() =>
 );
 const dims = computed(() => (props.widget.dimensions.length === 1 ? [current.value, ...(second.value ? [second.value] : [])] : props.widget.dimensions));
 const effective = computed(() => ({ ...props.widget, dimensions: dims.value }));
-const { results, loading, error, drillSkipped } = useWidgetData(() => effective.value);
+const { results, variants, loading, error, drillSkipped, notCompared } = useWidgetData(() => effective.value, { compare: true });
 
 /** Can the active source answer the table with this secondary dimension? Others are disabled. */
 function canUse(d) {
@@ -182,6 +186,27 @@ watch(error, (e) => {
 const result = computed(() => {
 	const r = results.value[0];
 	return r && r.meta.query.dimensions.join('|') === dims.value.join('|') ? r : null;
+});
+// Segments compared: each metric cell lists one value per segment. Rows are the union of every
+// segment's rows (a value may exist in one segment only), sorted on the first segment's numbers.
+const compared = computed(() => {
+	const vs = variants.value;
+	if (!vs || !result.value) return null;
+	return vs.every((v) => v.results[0].meta.query.dimensions.join('|') === dims.value.join('|')) ? vs : null;
+});
+const segRows = computed(() => (compared.value ?? []).map((v) => new Map(v.results[0].rows.map((r) => [rowKey(r), r]))));
+const baseRows = computed(() => {
+	if (!compared.value) return result.value?.rows ?? [];
+	const out = new Map();
+	for (const v of compared.value) {
+		for (const r of v.results[0].rows) {
+			const k = rowKey(r);
+			if (out.has(k)) continue;
+			const first = segRows.value[0].get(k);
+			out.set(k, { ...Object.fromEntries(dims.value.map((d) => [d, r[d]])), ...Object.fromEntries(props.widget.metrics.map((m) => [m, first?.[m] ?? null])) });
+		}
+	}
+	return [...out.values()];
 });
 const columns = computed(() => [
 	...dims.value.map((id) => ({ id, kind: 'dimension' })),
@@ -224,7 +249,7 @@ function toggleSort(id) {
 }
 
 const filtered = computed(() => {
-	const rows = result.value?.rows ?? [];
+	const rows = baseRows.value;
 	const q = search.value.trim().toLowerCase();
 	const dim = dims.value[0];
 	const kept = q ? rows.filter((r) => s.value.value(dim, r[dim]).toLowerCase().includes(q)) : rows;

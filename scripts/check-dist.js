@@ -2,7 +2,8 @@
 // Fails if dist/ breaks a HANDOFF guardrail that only shows up once the app is bundled:
 //   - the CSP <meta> tag is missing or differs from src/config/csp.js;
 //   - browser storage APIs appear (credentials and live data stay in memory);
-//   - a dev-only shortcut leaked: the VITE_DEV_* login pre-fill, a token from a local env file, the MSW mocks;
+//   - a dev-only shortcut leaked: a VITE_DEV_* reference (the login pre-fill, removed Dec 30 2026,
+//     kept as a regression guard), a token from a local env file, the MSW mocks;
 //   - a third-party host for scripts, styles or fonts appears.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

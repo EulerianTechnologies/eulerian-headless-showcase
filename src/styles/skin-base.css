@@ -906,3 +906,297 @@
 .ehs-table__delta.is-good { color: var(--skin-good); }
 .ehs-table__delta.is-bad { color: var(--skin-bad); }
 .ehs-table__delta.is-flat { color: var(--skin-muted); }
+
+/* ---------- Segments ---------- */
+/* Segment bar: the picker button, then a chip per picked segment, above the screen's widgets. */
+.ehs-segbar {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: var(--skin-gap);
+	color: var(--skin-fg);
+}
+.ehs-segbar__toggle,
+.ehs-segpanel__btn {
+	padding: 0.3rem 0.75rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	font: inherit;
+	cursor: pointer;
+}
+.ehs-segbar__toggle[aria-expanded='true'] {
+	border-color: var(--skin-accent);
+}
+.ehs-segbar__count {
+	margin-left: 0.4rem;
+	padding: 0 0.4rem;
+	border-radius: 999px;
+	background: var(--skin-accent);
+	color: #fff;
+	font-size: 0.8em;
+}
+.ehs-segchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.3rem 0.2rem 0.55rem;
+	border: 1px solid var(--skin-border);
+	border-radius: 999px;
+	background: var(--skin-surface);
+	font-size: 0.9em;
+}
+.ehs-segchip__remove,
+.ehs-segpanel__link {
+	padding: 0 0.25rem;
+	border: 0;
+	background: none;
+	color: var(--skin-muted);
+	font: inherit;
+	cursor: pointer;
+}
+.ehs-segpanel__link:hover,
+.ehs-segchip__remove:hover {
+	color: var(--skin-accent);
+}
+
+/* Segment colours follow the chart palette, so chips, KPI lines, cells and series match. */
+.ehs-segdot {
+	display: inline-block;
+	flex: none;
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 50%;
+}
+.ehs-segdot--1 { background: var(--chart-1, #3a5bd9); }
+.ehs-segdot--2 { background: var(--chart-2, #e07b39); }
+.ehs-segdot--3 { background: var(--chart-3, #2a9d8f); }
+.ehs-segdot--4 { background: var(--chart-4, #c44569); }
+
+/* Picker and builder: a panel under the bar, over the widgets. */
+.ehs-segpanel {
+	position: absolute;
+	top: calc(100% + 0.3rem);
+	left: 0;
+	z-index: 20;
+	width: min(30rem, 100%);
+	max-height: 70vh;
+	overflow: auto;
+	padding: 0.8rem 1rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+}
+.ehs-segpanel__hint {
+	margin: 0 0 0.6rem;
+	color: var(--skin-muted);
+	font-size: 0.85em;
+}
+.ehs-segpanel__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ehs-segpanel__item {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.35rem 0;
+	border-top: 1px solid var(--skin-border);
+}
+.ehs-segpanel__item label {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.2rem 0.45rem;
+	cursor: pointer;
+}
+.ehs-segpanel__summary {
+	flex-basis: 100%;
+	margin-left: 1.4rem;
+	color: var(--skin-muted);
+}
+.ehs-segpanel__actions {
+	flex: none;
+	font-size: 0.85em;
+}
+.ehs-segpanel__foot {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.8rem;
+}
+.ehs-segform__name {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	margin-bottom: 0.6rem;
+}
+.ehs-segform__name input,
+.ehs-segform__row select {
+	padding: 0.25rem 0.4rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-bg, #fff);
+	color: var(--skin-fg);
+	font: inherit;
+}
+.ehs-segform__cond {
+	margin: 0 0 0.6rem;
+	padding: 0.5rem 0.6rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+}
+.ehs-segform__and {
+	padding: 0 0.3rem;
+	color: var(--skin-muted);
+	font-size: 0.85em;
+	text-transform: uppercase;
+}
+.ehs-segform__row {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+}
+.ehs-segform__values {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem 0.8rem;
+	max-height: 9rem;
+	overflow: auto;
+	margin-top: 0.45rem;
+}
+.ehs-segform__value {
+	white-space: nowrap;
+	cursor: pointer;
+}
+.ehs-segform__loading,
+.ehs-segform__warn {
+	margin: 0.4rem 0 0;
+	color: var(--skin-muted);
+	font-size: 0.85em;
+}
+.ehs-segform__error {
+	margin: 0.4rem 0 0;
+	color: var(--skin-bad, #c0392b);
+}
+
+/* Compared values: one line per segment, in KPI tiles and table cells. */
+.ehs-segvals {
+	margin: 0.2rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.ehs-segvals__row {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-width: 0;
+	white-space: nowrap;
+}
+.ehs-segvals__name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Narrow KPI tiles: the segment name gives way, the number always shows in full. */
+.ehs-kpi .ehs-segvals__value {
+	flex: none;
+	margin-left: auto;
+	font-weight: 600;
+}
+.ehs-segvals--cell .ehs-segvals__row {
+	justify-content: flex-end;
+}
+
+/* ---------- Query builder ---------- */
+/* The question row above the answer chart: measure, group by, chart kind, interval. */
+.ehs-qb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.6rem 1rem;
+	padding: 0.75rem 0.75rem 0.25rem;
+}
+.ehs-qb__field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	color: var(--skin-muted);
+	font-size: 0.85em;
+}
+.ehs-qb__field select {
+	min-width: 10rem;
+	padding: 0.3rem 0.45rem;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	font: inherit;
+	font-size: 1.1em;
+}
+.ehs-qb__toggle {
+	display: inline-flex;
+	border: 1px solid var(--skin-border);
+	border-radius: var(--skin-radius);
+	overflow: hidden;
+}
+.ehs-qb__btn {
+	padding: 0.3rem 0.75rem;
+	border: 0;
+	border-left: 1px solid var(--skin-border);
+	background: var(--skin-surface);
+	color: var(--skin-fg);
+	font: inherit;
+	font-size: 1.1em;
+	cursor: pointer;
+}
+.ehs-qb__btn:first-child {
+	border-left: 0;
+}
+.ehs-qb__btn.is-active {
+	background: var(--skin-accent);
+	color: #fff;
+}
+.ehs-qb__btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/* KPI tile a selection cannot filter (bounce rate under a channel segment): says it shows all visits. */
+.ehs-kpi__note {
+	color: var(--skin-muted);
+	font-size: 0.8em;
+	font-style: italic;
+}
+
+/* ---------- Live warning: undeclared dimensions (neutral, under the showcase bar) ---------- */
+.ehs-warn {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.55rem 1rem;
+	border-bottom: 1px solid #e6c36a;
+	background: #fff6dc;
+	color: #5a4300;
+	font-size: 0.88rem;
+	line-height: 1.4;
+}
+.ehs-warn__text {
+	flex: 1;
+	margin: 0;
+}
+.ehs-warn__close {
+	padding: 0 0.3rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1.2rem;
+	line-height: 1;
+	cursor: pointer;
+}

@@ -1,6 +1,6 @@
 <template>
-	<WidgetFrame kind="chart" :title="widget.title" :bare="widget.bare" :filters="widget.filters" :drill-skipped="drillSkipped" :loading="loading" :ready="!!option" :error="error">
-		<div v-if="widget.headline && results[0]" class="ehs-headline" :data-metric="widget.metrics[0]" :data-raw="results[0].totals[widget.metrics[0]]">
+	<WidgetFrame kind="chart" :title="widget.title" :bare="widget.bare" :filters="widget.filters" :drill-skipped="drillSkipped" :not-compared="notCompared" :loading="loading" :ready="!!option" :error="error">
+		<div v-if="widget.headline && results[0] && !variants" class="ehs-headline" :data-metric="widget.metrics[0]" :data-raw="results[0].totals[widget.metrics[0]]">
 			<span class="ehs-headline__value">{{ skin.metric(widget.metrics[0], results[0].totals[widget.metrics[0]]) }}</span>
 			<span class="ehs-headline__label">{{ skin.label(widget.metrics[0]) }}</span>
 		</div>
@@ -17,6 +17,7 @@ import { VChart } from '../echarts.js';
 import { useSkin } from '../../skins/context.js';
 import { useWidgetData } from '../../composables/useWidgetData.js';
 import { METRICS } from '../../data/catalog.js';
+import { segmentName } from '../../skins/segments.js';
 import { readChartTheme, tooltipRow, escapeHtml, compactAxis } from '../chartTheme.js';
 
 // Options (skin.yml): metrics (1-2; two get a second axis), breakdown (dimension, one series
@@ -25,15 +26,30 @@ import { readChartTheme, tooltipRow, escapeHtml, compactAxis } from '../chartThe
 // headline (shows the period total of the first metric above the chart).
 const props = defineProps({ widget: { type: Object, required: true } });
 const skin = useSkin();
-const { results, loading, error, drillSkipped } = useWidgetData(() => props.widget);
+// Segments are compared on plain series (one line per segment); a breakdown already splits the
+// chart by value, so it keeps a single answer.
+const { results, variants, loading, error, drillSkipped, notCompared } = useWidgetData(() => props.widget, { compare: (w) => !w.breakdown });
 
 // The chart host only exists once the frame stops showing its loading state; read the theme
 // colours from it then (they come from the skin's theme.css custom properties).
 const host = ref(null);
 const theme = computed(() => (host.value ? readChartTheme(host.value) : null));
 
-function buildSeries(result, w, s) {
+function buildSeries(result, w, s, compared) {
 	const metrics = w.metrics;
+	if (compared) {
+		// One series per segment and metric, coloured by segment; a second metric is dashed.
+		const dates = compared[0].results[0].rows.map((r) => r.date);
+		const series = [];
+		metrics.forEach((m, axis) =>
+			compared.forEach((v, i) => {
+				const byDate = new Map(v.results[0].rows.map((r) => [r.date, r[m]]));
+				const name = segmentName(v.segment, s.ui) + (metrics.length > 1 ? ` · ${s.label(m)}` : '');
+				series.push({ id: `${m}:${v.segment.id}`, metric: m, name, data: dates.map((d) => byDate.get(d) ?? null), axis, segment: i, dashed: axis > 0 });
+			}),
+		);
+		return { dates, series };
+	}
 	if (!w.breakdown) {
 		const dates = result.rows.map((r) => r.date);
 		const series = metrics.map((m, i) => ({ id: m, metric: m, name: s.label(m), data: result.rows.map((r) => r[m]), axis: i }));
@@ -64,15 +80,15 @@ const option = computed(() => {
 	const w = props.widget;
 	const s = skin.value;
 	const type = w.type ?? 'line';
-	const { dates, series } = buildSeries(result, w, s);
+	const { dates, series } = buildSeries(result, w, s, variants.value);
 	const formatOf = (m) => METRICS[m]?.format ?? 'number';
 	const axisCount = w.breakdown ? 1 : Math.min(w.metrics.length, 2);
 
 	return {
 		animation: false,
 		textStyle: { fontFamily: t.font, fontSize: t.fontSize, color: t.text },
-		grid: { left: 8, right: 8, top: w.legend ? 32 : 12, bottom: 4, containLabel: true },
-		legend: w.legend ? { top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: t.text } } : undefined,
+		grid: { left: 8, right: 8, top: w.legend || variants.value ? 32 : 12, bottom: 4, containLabel: true },
+		legend: w.legend || variants.value ? { top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: t.text } } : undefined,
 		tooltip: {
 			trigger: 'axis',
 			backgroundColor: t.tooltipBg,
@@ -104,14 +120,15 @@ const option = computed(() => {
 			type: type === 'area' ? 'line' : type,
 			data: x.data,
 			yAxisIndex: x.axis,
-			stack: w.stack ? 'total' : undefined,
+			stack: w.stack && !variants.value ? 'total' : undefined, // segments overlap: never stacked
 			smooth: w.smooth ?? false,
 			showSymbol: false,
 			symbol: 'circle',
 			// Previous-period lines share one muted colour; current series take the palette in order.
-			color: x.previous ? t.compare : t.colors[i % t.colors.length],
-			lineStyle: { width: t.lineWidth, type: x.previous ? 'dashed' : 'solid' },
-			areaStyle: type === 'area' || (t.areaOpacity > 0 && type === 'line' && !x.previous && !w.breakdown) ? { opacity: type === 'area' ? Math.max(t.areaOpacity, 0.15) : t.areaOpacity } : undefined,
+			// Segments keep their colour across metrics, the same one as in their chips and table cells.
+			color: x.previous ? t.compare : t.colors[(x.segment ?? i) % t.colors.length],
+			lineStyle: { width: t.lineWidth, type: x.previous || x.dashed ? 'dashed' : 'solid' },
+			areaStyle: type === 'area' || (t.areaOpacity > 0 && type === 'line' && !x.previous && !w.breakdown && !variants.value) ? { opacity: type === 'area' ? Math.max(t.areaOpacity, 0.15) : t.areaOpacity } : undefined,
 			barMaxWidth: 24,
 		})),
 	};

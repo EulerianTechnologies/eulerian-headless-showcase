@@ -7,9 +7,8 @@ M7 is done when the `v1.0.0` tag is published (HANDOFF, Milestones). Everything 
 Status on Dec 30 2026. Checked locally: lint, 245 tests, build and `check-dist` pass; the demo data
 is deterministic.
 
-| Item | Owner | Where |
-| --- | --- | --- |
-| Remove the dev login pre-fill | Claude Code, on request | see below |
+None. The dev login pre-fill was removed on Dec 30 2026 (`check-dist` still fails if a
+`VITE_DEV_*` reference or a local token reaches the build).
 
 ## Live data gaps (do not block the deploy)
 
@@ -25,6 +24,12 @@ Demo mode is complete. In live mode on `demo-fr`, these show empty until Euleria
 - Item 2 (weekly split of declared dimensions needs a Monday start) and item 10 (several reports per
   request) are still refused by the server on the Dec 30 recheck.
 
+## Dependencies
+
+- vue-router stays on 5.4.x: 5.7.x writes scroll positions to `sessionStorage` on every
+  navigation, which `check-dist` refuses (the app stores nothing in the browser). Dependabot
+  ignores 5.7.x (PR #9, Dec 30 2026); recheck later versions.
+
 ## Code review follow-ups (Dec 30 2026, not fixed yet)
 
 None of these shows in demo mode with the shipped skins.
@@ -33,14 +38,6 @@ None of these shows in demo mode with the shipped skins.
 - Live: requests are not aborted when leaving a screen or logging out; queued reports still go out after logout (`useWidgetData`, `liveSource`, `auth/logout.js`).
 - Demo, third-party skins only: dimensions the demo data does not hold (language, region...) crash with a raw TypeError instead of "Not available" (`demoSource.js`).
 - Low: no `MAILING` channel label in live mode; a whitespace-only token is accepted.
-
-### Removing the dev login pre-fill
-
-It is kept on purpose while the reports are being built (owner request, Oct 10 2026). It only runs under `npm run dev`, and `npm run check-dist` fails if any trace of it, or the local token, reaches the build. To remove it:
-
-1. Delete the `TEMPORARY` block (the two `VITE_DEV_*` lines) in `src/views/LoginView.vue`.
-2. Delete the `VITE_DEV_CUSTOMER` and `VITE_DEV_TOKEN` lines from `.env.example`.
-3. Delete them from your own `.env.development.local`.
 
 ## Repository settings (once, on GitHub)
 

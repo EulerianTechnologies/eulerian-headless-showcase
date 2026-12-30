@@ -5,7 +5,7 @@ Appendix A). They run in `npm run dev` (service worker served from `mocks/public
 (`msw/node`), and are never bundled in the production build.
 
 To call the real API in dev instead, copy `.env.example` to `.env.development.local` and set
-`VITE_MOCKS=off` (and, temporarily, the demo account to pre-fill the login panel).
+`VITE_MOCKS=off`, then type the customer domain and token on the login panel.
 
 Customer domains: Europe `demo-eu`, Canada `demo-ca`. Any other customer, or a customer in the
 wrong residency, fails like the real API does (network error). The scenario is picked by the token:

@@ -64,7 +64,29 @@ screens:                    # every skin should have an "overview" (used by the 
 | `BreakdownChart` | `metric`, `dimension`, `type` (pie, donut, bar), `top`, `others`, `height` |
 | `DataTable` | `dimensions` (1–2), `metrics`, `sort`, `limit`, `pageSize`, `rank`, `totals` (top, bottom, none), `percentOfTotal`, `search`, `secondary` (dimensions the user can add as a second column, on a one-dimension table; `ui.secondary` names the picker), `drill` (dimensions to drill into: a row click filters the whole screen by that value and the table moves to the next dimension; widgets the filter cannot reach keep their numbers with a note). With the period comparison on, every number shows the previous value and the change; `compare: false` turns it off |
 | `FreeformTable` | `rows` (1–2 dimensions), `columns` (pivot dimension, with one row dimension), `top` (pivot columns), `metrics`, `bars`, `percent`, `pageSize`, `rail: { dimensions, metrics }` (editable component list; combinations no table can answer are greyed out) |
+| `QueryBuilder` | `metrics` (measures offered), `dimensions` ("group by" offered), `charts` (line, bar, table; default all), `start` (`{ metrics, breakdown, chart, interval }`, the first question), `top`, `height`. The user picks one or two measures, a group by and a chart; the answer is a regular `TimeSeriesChart`, `BreakdownChart` or `DataTable`, so segments and drill-down apply. Choices the data cannot answer are disabled. Wording: `ui.qb*` |
 | `SessionLog` | `pageSize`, `expanded`, `layout` (rows, cards). Reads the synthetic session files, in both modes |
+
+## Segments
+
+Every screen shows a segment bar above its widgets. A segment is a name plus visit conditions
+(channel, source, campaign, device, browser, OS, country, city; "is" or "is not", one or more
+values), all of which must hold. Segments belong to the session: they stay picked across screens
+and heads and are cleared at logout. Picking one filters every widget, like a drill-down step.
+Picking two to four compares them, each in a chart colour (`--chart-1` … `--chart-4`):
+
+- `KpiTile`: one line per segment in each tile (no sparkline, no period delta).
+- `TimeSeriesChart` without `breakdown`: one series per segment.
+- `BreakdownChart` with `type: bar`: one bar per segment and value.
+- `DataTable`: one value per segment in every cell and total, rows sorted on the first segment.
+
+In a `KpiTile`, a metric the selection cannot reach (bounce rate under a channel segment) shows
+all visits with a small note, while the other tiles are filtered. Other widgets (pies, charts with
+a breakdown, `FreeformTable`) show all visits with the note
+`ui.notCompared`. While segments are compared, the period comparison is not shown. A widget a
+condition cannot reach (the page report only filters by device; a live site that does not
+declare a dimension) keeps its numbers with the note `ui.notFiltered`. The bar's wording comes
+from the `ui.segment*` keys (defaults in `src/skins/loader.js`).
 
 Every widget also takes `title`, `span`, `bare` (no card frame) and `filters`
 (`[{ dim, op: eq | neq | in | nin, value }]`). All widgets read the one shared period, which is

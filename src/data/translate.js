@@ -209,6 +209,15 @@ export function siteContext(dedimensions, devices) {
 }
 
 /**
+ * Neutral dimensions the site does not declare in Dimension Explorer: their reports stay empty in
+ * live mode until the site declares them. Landing page reads the page dimension (listed as page);
+ * device is left out, as the site's device types answer it without a declaration.
+ */
+export function undeclaredDimensions(ctx) {
+	return Object.keys(DESOURCES).filter((d) => d !== 'landing_page' && d !== 'device' && !ctx.dims[d]);
+}
+
+/**
  * How the dimensions of a Dimension Explorer query are carried: declared dimensions as report
  * dimensions, device as the device segment when nothing declared is crossed with it.
  */

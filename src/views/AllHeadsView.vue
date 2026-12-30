@@ -12,6 +12,10 @@
 				<DateRangeCompare />
 				<router-link :to="{ name: 'app' }" class="ehs-link" data-test="back-to-app">Back to {{ skin.currentSkin?.label ?? 'the app' }}</router-link>
 			</div>
+			<!-- One segment bar for every head: segments are shared, like the period. -->
+			<div class="ehs-heads__segments">
+				<SegmentBar />
+			</div>
 			<div class="ehs-heads__grid">
 				<SkinTile v-for="s in skins" :key="`${s.id}:${session.site}`" :skin="s" />
 			</div>
@@ -26,6 +30,7 @@ import ShowcaseBar from '../components/ShowcaseBar.vue';
 import ShowcaseFooter from '../components/ShowcaseFooter.vue';
 import SkinTile from '../components/SkinTile.vue';
 import DateRangeCompare from '../components/DateRangeCompare.vue';
+import SegmentBar from '../components/SegmentBar.vue';
 import { skins, normalizeSkin } from '../skins/loader.js';
 import { provideSkin } from '../skins/context.js';
 import { useSessionStore } from '../stores/session.js';
